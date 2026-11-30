@@ -120,7 +120,6 @@ const ai100Percent = Math.round((liveCount / AI_PRODUCT_TOTAL) * 100);
   <section id="videos" class="section section-accent">
     <div class="section-inner">
       <h2 class="section-title">知识视频</h2>
-      <p class="hv-lead">讲 AI Agent 的架构和原理，每期 12 到 20 分钟，带章节，可以从任意一段开始看。</p>
       <div class="hv-grid">
         {homepageVideos.map((v) => (
           <a href={`/videos/#${v.slug}`} class="hv-card">
@@ -139,8 +138,7 @@ const ai100Percent = Math.round((liveCount / AI_PRODUCT_TOTAL) * 100);
           </a>
         ))}
       </div>
-      <div class="ai100-foot">
-        <span class="ai100-foot-note">目前 {explainerVideos.length} 期，新的一期做好就放上来。</span>
+      <div class="ai100-foot" style="justify-content:flex-end">
         <a href="/videos/" class="btn btn-outline">
           查看全部 {explainerVideos.length} 期
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
@@ -150,7 +148,6 @@ const ai100Percent = Math.round((liveCount / AI_PRODUCT_TOTAL) * 100);
   </section>
 
   <style>
-    .hv-lead { color: var(--text-secondary); line-height: 1.8; margin: -8px 0 28px; max-width: 680px; }
     .hv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
     .hv-card {
       display: block; background: var(--surface); border: 1px solid var(--border);
