@@ -9,7 +9,6 @@ const fmt = (s: number) => {
   return h ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
 };
 const first = explainerVideos[0];
-const totalMin = Math.round(explainerVideos.reduce((a, v) => a + v.duration, 0) / 60);
 ---
 
 <BaseLayout
@@ -20,10 +19,6 @@ const totalMin = Math.round(explainerVideos.reduce((a, v) => a + v.duration, 0) 
   <section class="section kv-section">
     <div class="section-inner">
       <h1 class="section-title">知识视频</h1>
-      <p class="kv-lead">
-        讲 AI Agent 的架构和原理，每期 12 到 20 分钟。示例尽量在本机实际跑过，画面上标明哪些来自原文、哪些是实测。
-        目前 {explainerVideos.length} 期，共约 {totalMin} 分钟。
-      </p>
 
       <div class="kv-stage">
         <div class="kv-player">
@@ -96,12 +91,6 @@ const totalMin = Math.round(explainerVideos.reduce((a, v) => a + v.duration, 0) 
 
   <style>
     .kv-section { padding-top: 72px; }
-    .kv-lead {
-      max-width: 720px;
-      color: var(--text-secondary);
-      line-height: 1.8;
-      margin: -8px 0 32px;
-    }
     .kv-stage {
       display: grid;
       grid-template-columns: minmax(0, 1fr) 320px;
