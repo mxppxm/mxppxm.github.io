@@ -31,7 +31,7 @@ export const explainerVideos: ExplainerVideo[] = [
     date: "2026-11-30",
     duration: 757,
     src: `${BASE}/knowledge-factory.mp4`,
-    poster: `${BASE}/knowledge-factory-poster.jpg`,
+    poster: `${BASE}/knowledge-factory-poster.jpg?v=2`,
     chapters: [
       [12, "本期内容"],
       [42, "Agent 在公司里缺什么"],
@@ -62,7 +62,7 @@ export const explainerVideos: ExplainerVideo[] = [
     date: "2026-11-27",
     duration: 1066,
     src: `${BASE}/codex-sandbox.mp4`,
-    poster: `${BASE}/codex-sandbox-poster.jpg`,
+    poster: `${BASE}/codex-sandbox-poster.jpg?v=2`,
     chapters: [
       [13, "本期内容"],
       [49, "为什么需要沙箱"],
@@ -97,7 +97,7 @@ export const explainerVideos: ExplainerVideo[] = [
     date: "2026-11-26",
     duration: 790,
     src: `${BASE}/agent-memory.mp4`,
-    poster: `${BASE}/agent-memory-poster.jpg`,
+    poster: `${BASE}/agent-memory-poster.jpg?v=2`,
     chapters: [
       [11, "本期内容"],
       [49, "什么算 Agent 记忆"],
@@ -128,7 +128,7 @@ export const explainerVideos: ExplainerVideo[] = [
     date: "2026-11-23",
     duration: 1024,
     src: `${BASE}/linger-arch.mp4`,
-    poster: `${BASE}/linger-arch-poster.jpg`,
+    poster: `${BASE}/linger-arch-poster.jpg?v=2`,
     chapters: [
       [10, "本期范围与示例任务"],
       [61, "一条消息经过的 5 个环节"],
@@ -162,7 +162,7 @@ export const explainerVideos: ExplainerVideo[] = [
     date: "2026-11-20",
     duration: 1114,
     src: `${BASE}/openai-codex-arch.mp4`,
-    poster: `${BASE}/openai-codex-arch-poster.jpg`,
+    poster: `${BASE}/openai-codex-arch-poster.jpg?v=2`,
     chapters: [
       [11, "本期范围与示例任务"],
       [68, "一个回合经过的六个阶段"],
@@ -192,7 +192,7 @@ export const explainerVideos: ExplainerVideo[] = [
     date: "2026-11-19",
     duration: 1209,
     src: `${BASE}/pi-agent-arch.mp4`,
-    poster: `${BASE}/pi-agent-arch-poster.jpg`,
+    poster: `${BASE}/pi-agent-arch-poster.jpg?v=2`,
     chapters: [
       [8, "本期内容与示例任务"],
       [36, "7 层结构"],
