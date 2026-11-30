@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>断层档案</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1a1210">
+  <script type="module" crossorigin src="./assets/main-BeBEQfe0.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/game-DsewJKAY.js">
+  <link rel="stylesheet" crossorigin href="./assets/main-CkMC5LDc.css">
+</head>
+<body>
+<main>
+  <header class="top">
+    <div class="brand"><img class="mark" src="logo.png" alt="" aria-hidden="true"><span class="title">断层档案</span><span class="zone" id="zone">三个世界 · 一轮约 15 分钟</span></div>
+    <div class="actions">
+      <button id="sfxButton" type="button" aria-pressed="true">音效 · 开</button>
+      <button id="musicButton" type="button" aria-pressed="true">音乐 · 开</button>
+      <button id="speedButton" type="button" aria-pressed="false" title="游戏速度（快捷键 F）">速度 · 1×</button>
+      <button id="autoButton" type="button" aria-pressed="false" title="自动玩：电脑替你走位、选卡、放大招（快捷键 T）">托管 · 关</button>
+      <button id="pauseButton" type="button" disabled>暂停 · Esc</button>
+    </div>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="field" aria-label="战场"></canvas>
+
+    <div id="hud" class="hud" hidden>
+      <div class="hud-left">
+        <div class="bar hp"><i id="hpFill"></i><span id="hpText">100 / 100</span></div>
+        <div class="bar dash"><i id="dashFill"></i></div>
+        <div id="dashText" class="caption">闪避 · Space</div>
+        <div id="feverBar" class="bar fever"><i id="feverFill"></i><span id="feverText"></span></div>
+      </div>
+      <div class="hud-center">
+        <div id="clock">00:00</div>
+        <div id="phase" class="caption"></div>
+      </div>
+      <div class="hud-right">
+        <div><b id="kills">0</b><small> 击倒</small></div>
+        <div class="caption" id="levelText">等级 1</div>
+      </div>
+      <div id="climaxHud" class="climax" hidden><div class="cl-top"><b id="climaxName"></b><span id="climaxLeft"></span></div><span class="bar clbar"><i id="climaxFill"></i></span><span id="climaxSub"></span></div>
+      <div id="bossHud" class="boss" hidden>
+        <div class="caption" id="bossName">荒原巨兽</div>
+        <div class="bar bossbar"><i id="bossFill"></i></div>
+      </div>
+      <section id="dmgPanel" class="dmg-panel">
+        <button id="dmgToggle" class="dmg-head" type="button" tabindex="-1" aria-expanded="true"><span>伤害统计</span><b id="dmgTotal">0</b><i class="chev"></i></button>
+        <div id="dmgList" class="dmg-list"></div>
+      </section>
+      <div id="eventHud" class="event-hud" hidden><div class="ev-top"><b id="eventName"></b><span id="eventLeft"></span></div><span id="eventBrief"></span><span class="ev-bar"><i id="eventFill"></i></span><span id="eventProg"></span></div>
+      <div id="slots" class="slots"></div>
+      <canvas id="minimap" class="minimap" width="360" height="236" aria-label="小地图"></canvas>
+      <button id="ult" class="ult" type="button" tabindex="-1"><i id="ultIcon"></i><span class="ult-body"><b id="ultName"></b><span class="ult-bar"><span id="ultFill"></span></span></span><kbd>Q</kbd></button>
+      <div class="xp"><i id="xpFill"></i></div>
+    </div>
+
+    <div id="toast" class="toast" role="status" hidden></div>
+
+    <div id="menu" class="overlay">
+      <div class="panel">
+        <p class="kicker">荒原 · 冻原 · 机械城</p>
+        <div class="hero"><img class="hero-logo" src="logo.png" alt=""><h1>断层档案</h1></div>
+        <p class="copy">世界正在断裂。你只管走位，技能会自己找到敌人。<br>捡经验升级、攒出构筑，击败每个世界第 4 分钟出现的首领，穿过断层进入下一站。</p>
+        <h3 class="pick-title">角色</h3>
+        <div id="charPick" class="char-pick" role="radiogroup" aria-label="角色"></div>
+        <p id="charDesc" class="start-desc"></p>
+        <div id="ascBox" class="asc" hidden><span class="pick-title">断层等级</span><button id="ascDown" type="button" aria-label="降低">◀</button><b id="ascLevel">0</b><button id="ascUp" type="button" aria-label="提高">▶</button><span id="ascText" class="caption"></span></div>
+        <div id="continueBox" class="continue" hidden><button id="continueButton" class="primary" type="button">继续上一局</button><span id="continueInfo" class="caption"></span></div>
+        <div class="row"><button id="startButton" class="primary" type="button">开始新一轮</button><span class="keyhint">Enter</span><button id="archiveButton" type="button">档案</button><button id="talentButton" type="button">天赋</button></div>
+        <ul class="controls">
+          <li><kbd>WASD</kbd> / <kbd>方向键</kbd> 移动</li>
+          <li><kbd>Space</kbd> 闪避，冲刺期间无敌</li>
+          <li><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 选择升级</li>
+          <li><kbd>Esc</kbd> 暂停与设置</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="talents" class="overlay" hidden>
+      <div class="panel wide">
+        <p class="kicker">局外成长</p>
+        <h2>天赋</h2>
+        <p id="shardText" class="note"></p>
+        <div id="talentList" class="talent-list"></div>
+        <div class="row"><button id="talentBack" class="primary" type="button">返回</button></div>
+      </div>
+    </div>
+
+    <div id="archive" class="overlay" hidden>
+      <div class="panel wide">
+        <p class="kicker">局外进度</p>
+        <h2>档案</h2>
+        <div id="archiveStats" class="stats"></div>
+        <h3>首领</h3>
+        <div id="archiveBosses" class="bosses"></div>
+        <h3>技能解锁</h3>
+        <div id="archiveUnlocks" class="unlocks"></div>
+        <div class="row"><button id="archiveBack" class="primary" type="button">返回</button><span class="keyhint">Esc</span></div>
+      </div>
+    </div>
+
+    <div id="portal" class="overlay" hidden>
+      <div class="panel wide">
+        <p id="portalKicker" class="kicker"></p>
+        <h2 id="portalTitle"></h2>
+        <div id="portalStats" class="stats"></div>
+        <div class="next">
+          <span class="caption">下一站</span>
+          <b id="portalNext"></b>
+          <p id="portalIntro"></p>
+          <div id="portalAffixes" class="affixes"></div>
+        </div>
+        <p class="note" id="portalNote"></p>
+        <div class="row"><button id="portalButton" class="primary" type="button">穿越断层</button><span class="keyhint">Enter</span></div>
+      </div>
+    </div>
+
+    <div id="cleared" class="overlay" hidden>
+      <div class="panel wide">
+        <p class="kicker">首轮完成</p>
+        <h2>三个世界已全部通过</h2>
+        <div id="clearedStats" class="stats"></div>
+        <p class="copy">可以就此结束本轮并记录通关成绩，也可以带着现有构筑继续无尽：每过一道门，怪物更多、更硬，精英更频繁。</p>
+        <div class="row"><button id="clearedEnd" class="primary" type="button">结束本轮</button><button id="clearedEndless" type="button">继续无尽</button></div>
+      </div>
+    </div>
+
+    <div id="upgrade" class="overlay" hidden>
+      <div class="panel wide">
+        <p id="upgradeKicker" class="kicker"></p>
+        <h2 id="upgradeTitle">选择一项升级</h2>
+        <div id="cards" class="cards"></div>
+        <div class="offer-tools"><button id="rerollButton" type="button">刷新<small id="rerollLeft"></small></button><span id="banishLeft" class="caption"></span></div>
+      </div>
+    </div>
+
+    <div id="pause" class="overlay" hidden>
+      <div class="panel">
+        <h2>已暂停</h2>
+        <div id="pauseBuild" class="build"></div>
+        <h3>设置</h3>
+        <div class="settings">
+          <label>音效<input id="sfxVolume" type="range" min="0" max="1" step="0.05"></label>
+          <label>音乐<input id="musicVolume" type="range" min="0" max="1" step="0.05"></label>
+          <label>视野<input id="zoomRange" type="range" min="0.85" max="1.6" step="0.05"></label>
+          <label class="check"><input id="shakeToggle" type="checkbox">屏幕震动</label>
+          <label class="check"><input id="numbersToggle" type="checkbox">伤害数字</label>
+          <label class="check"><input id="gestureToggle" type="checkbox">手势控制</label>
+        </div>
+        <div class="row"><button id="resumeButton" class="primary" type="button">继续战斗</button><button id="quitButton" type="button">放弃本局</button></div>
+      </div>
+    </div>
+
+    <div id="result" class="overlay" hidden>
+      <div class="panel wide">
+        <p id="resultKicker" class="kicker"></p>
+        <h2 id="resultTitle"></h2>
+        <div id="resultStats" class="stats"></div>
+        <h3>伤害贡献</h3>
+        <div id="resultDamage" class="damage"></div>
+        <div id="resultWorlds" class="worlds"></div>
+        <h3>本局构筑</h3>
+        <div id="resultBuild" class="build"></div>
+        <p id="resultReward" class="note"></p>
+        <div id="resultUnlockBox" hidden>
+          <h3>新解锁</h3>
+          <div id="resultUnlocks" class="build"></div>
+        </div>
+        <div class="row"><button id="retryButton" class="primary" type="button">再来一局</button><span class="keyhint">Enter</span><button id="menuButton" type="button">回到标题</button></div>
+      </div>
+    </div>
+
+    <div id="gestureCam" class="gesture-cam" hidden aria-hidden="true"><i id="gestureDead" class="dead"></i><i id="gestureDot" class="dot"></i></div>
+  </div>
+</main>
+</body>
+</html>

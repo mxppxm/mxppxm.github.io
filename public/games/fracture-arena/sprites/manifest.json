@@ -1,0 +1,383 @@
+{
+  "player": {
+    "cell": 192,
+    "anchorY": 0.8,
+    "anims": {
+      "idle": {
+        "start": 0,
+        "count": 4,
+        "fps": 6
+      },
+      "walk": {
+        "start": 4,
+        "count": 6,
+        "fps": 12
+      },
+      "cast": {
+        "start": 10,
+        "count": 4,
+        "fps": 16
+      }
+    }
+  },
+  "crawler": {
+    "cell": 192,
+    "anchorY": 0.52,
+    "anims": {
+      "walk": {
+        "start": 0,
+        "count": 6,
+        "fps": 12
+      }
+    }
+  },
+  "runner": {
+    "cell": 192,
+    "anchorY": 0.69,
+    "anims": {
+      "walk": {
+        "start": 0,
+        "count": 6,
+        "fps": 14
+      }
+    }
+  },
+  "brute": {
+    "cell": 192,
+    "anchorY": 0.69,
+    "anims": {
+      "walk": {
+        "start": 0,
+        "count": 6,
+        "fps": 8
+      }
+    }
+  },
+  "boss": {
+    "cell": 384,
+    "anchorY": 0.6,
+    "anims": {
+      "walk": {
+        "start": 0,
+        "count": 6,
+        "fps": 8
+      },
+      "windup": {
+        "start": 6,
+        "count": 4,
+        "fps": 10
+      },
+      "charge": {
+        "start": 10,
+        "count": 4,
+        "fps": 14
+      }
+    }
+  },
+  "frostling": {
+    "cell": 192,
+    "anchorY": 0.55,
+    "anims": {
+      "walk": {
+        "start": 0,
+        "count": 6,
+        "fps": 12
+      },
+      "lunge": {
+        "start": 6,
+        "count": 6,
+        "fps": 12
+      }
+    }
+  },
+  "shard": {
+    "cell": 192,
+    "anchorY": 0.8,
+    "anims": {
+      "walk": {
+        "start": 0,
+        "count": 6,
+        "fps": 8
+      },
+      "cast": {
+        "start": 6,
+        "count": 5,
+        "fps": 11
+      }
+    }
+  },
+  "wyrm": {
+    "cell": 384,
+    "anchorY": 0.62,
+    "anims": {
+      "fly": {
+        "start": 0,
+        "count": 6,
+        "fps": 9
+      },
+      "dive": {
+        "start": 6,
+        "count": 5,
+        "fps": 12
+      }
+    }
+  },
+  "tank": {
+    "cell": 192,
+    "anchorY": 0.69,
+    "anims": {
+      "walk": {
+        "start": 0,
+        "count": 6,
+        "fps": 8
+      }
+    }
+  },
+  "drone": {
+    "cell": 192,
+    "anchorY": 0.72,
+    "anims": {
+      "fly": {
+        "start": 0,
+        "count": 4,
+        "fps": 16
+      }
+    }
+  },
+  "mech": {
+    "cell": 384,
+    "anchorY": 0.73,
+    "anims": {
+      "walk": {
+        "start": 0,
+        "count": 6,
+        "fps": 7
+      },
+      "fire": {
+        "start": 6,
+        "count": 4,
+        "fps": 12
+      },
+      "slam": {
+        "start": 10,
+        "count": 4,
+        "fps": 9
+      }
+    }
+  },
+  "bomber": {
+    "cell": 192,
+    "anchorY": 0.58,
+    "anims": {
+      "walk": {
+        "start": 0,
+        "count": 6,
+        "fps": 12
+      },
+      "fuse": {
+        "start": 6,
+        "count": 4,
+        "fps": 14
+      }
+    }
+  },
+  "sniper": {
+    "cell": 192,
+    "anchorY": 0.6,
+    "anims": {
+      "walk": {
+        "start": 0,
+        "count": 6,
+        "fps": 12
+      },
+      "aim": {
+        "start": 6,
+        "count": 4,
+        "fps": 10
+      }
+    }
+  },
+  "shaman": {
+    "cell": 192,
+    "anchorY": 0.79,
+    "anims": {
+      "walk": {
+        "start": 0,
+        "count": 6,
+        "fps": 8
+      },
+      "cast": {
+        "start": 6,
+        "count": 4,
+        "fps": 10
+      }
+    }
+  },
+  "warden": {
+    "cell": 192,
+    "anchorY": 0.72,
+    "anims": {
+      "walk": {
+        "start": 0,
+        "count": 6,
+        "fps": 7
+      }
+    }
+  },
+  "medic": {
+    "cell": 192,
+    "anchorY": 0.7,
+    "anims": {
+      "fly": {
+        "start": 0,
+        "count": 4,
+        "fps": 14
+      }
+    }
+  },
+  "miner": {
+    "cell": 192,
+    "anchorY": 0.63,
+    "anims": {
+      "walk": {
+        "start": 0,
+        "count": 6,
+        "fps": 10
+      },
+      "plant": {
+        "start": 6,
+        "count": 4,
+        "fps": 10
+      }
+    }
+  },
+  "guardian": {
+    "cell": 192,
+    "anchorY": 0.8,
+    "anims": {
+      "idle": {
+        "start": 0,
+        "count": 4,
+        "fps": 6
+      },
+      "walk": {
+        "start": 4,
+        "count": 6,
+        "fps": 10
+      },
+      "cast": {
+        "start": 10,
+        "count": 4,
+        "fps": 14
+      }
+    }
+  },
+  "hunter": {
+    "cell": 192,
+    "anchorY": 0.76,
+    "anims": {
+      "idle": {
+        "start": 0,
+        "count": 4,
+        "fps": 7
+      },
+      "walk": {
+        "start": 4,
+        "count": 6,
+        "fps": 14
+      },
+      "cast": {
+        "start": 10,
+        "count": 4,
+        "fps": 18
+      }
+    }
+  },
+  "splitter": {
+    "cell": 192,
+    "anchorY": 0.6,
+    "anims": {
+      "walk": {
+        "start": 0,
+        "count": 6,
+        "fps": 10
+      }
+    }
+  },
+  "stalker": {
+    "cell": 192,
+    "anchorY": 0.66,
+    "anims": {
+      "walk": {
+        "start": 0,
+        "count": 6,
+        "fps": 10
+      },
+      "lunge": {
+        "start": 6,
+        "count": 4,
+        "fps": 12
+      }
+    }
+  },
+  "brood": {
+    "cell": 192,
+    "anchorY": 0.56,
+    "anims": {
+      "walk": {
+        "start": 0,
+        "count": 6,
+        "fps": 7
+      },
+      "lay": {
+        "start": 6,
+        "count": 4,
+        "fps": 10
+      }
+    }
+  },
+  "scorcher": {
+    "cell": 192,
+    "anchorY": 0.54,
+    "anims": {
+      "walk": {
+        "start": 0,
+        "count": 6,
+        "fps": 14
+      }
+    }
+  },
+  "twin": {
+    "cell": 192,
+    "anchorY": 0.78,
+    "anims": {
+      "fly": {
+        "start": 0,
+        "count": 4,
+        "fps": 10
+      }
+    }
+  },
+  "shellback": {
+    "cell": 192,
+    "anchorY": 0.53,
+    "anims": {
+      "walk": {
+        "start": 0,
+        "count": 6,
+        "fps": 9
+      }
+    }
+  },
+  "egg": {
+    "cell": 192,
+    "anchorY": 0.54,
+    "anims": {
+      "idle": {
+        "start": 0,
+        "count": 4,
+        "fps": 8
+      }
+    }
+  }
+}
