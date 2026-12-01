@@ -126,6 +126,19 @@ export const aiProducts: AiProduct[] = [
     addedAt: "2026-11-20",
     status: "live",
   },
+  {
+    no: 6,
+    name: "断层档案",
+    tagline: "割草肉鸽小游戏，电脑和手机都能玩",
+    desc:
+      "穿过荒原、冻原、机械城三个世界，每个世界第 4 分钟迎来首领。升级时三选一，攒武器、被动和进化，一局大约 15 分钟。路上有怪潮、冠军怪和连杀狂热；打通后可以继续无尽模式。手机上用摇杆操作。",
+    url: "/games/fracture-arena/",
+    icon: "/images/ai-products/fracture-arena.png",
+    iconImage: true,
+    tags: ["游戏", "Canvas", "TypeScript", "手机可玩"],
+    addedAt: "2026-12-01",
+    status: "live",
+  },
 ];
 
 /** 已上线的产品，按编号升序 */
