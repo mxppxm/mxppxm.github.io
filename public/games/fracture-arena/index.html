@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#1a1210">
-  <script type="module" crossorigin src="./assets/main-BmaY-Jh8.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/game-DQaeNwRY.js">
-  <link rel="stylesheet" crossorigin href="./assets/main-DGWgtZWM.css">
+  <script type="module" crossorigin src="./assets/main-_rFajkHA.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/game-BmEq41g6.js">
+  <link rel="stylesheet" crossorigin href="./assets/main-B6BSYTfr.css">
 </head>
 <body>
 <main>
@@ -25,7 +25,7 @@
       <button id="sfxButton" type="button" aria-pressed="true">音效 · 开</button>
       <button id="musicButton" type="button" aria-pressed="true">音乐 · 开</button>
       <button id="speedButton" type="button" aria-pressed="false" title="游戏速度（快捷键 F）">速度 · 1×</button>
-      <button id="autoButton" type="button" aria-pressed="false" title="自动玩：电脑替你走位、选卡、放大招（快捷键 T）">托管 · 关</button>
+      <button id="autoButton" type="button" aria-pressed="false" title="托管（快捷键 T）">托管 · 关</button>
       <button id="pauseButton" type="button" disabled>暂停 · Esc</button>
     </div>
   </header>
@@ -43,12 +43,12 @@
       <div class="hud-center">
         <div id="clock">00:00</div>
         <div id="phase" class="caption"></div>
+        <div id="climaxHud" class="climax" hidden><div class="cl-top"><b id="climaxName"></b><span id="climaxLeft"></span></div><span class="bar clbar"><i id="climaxFill"></i></span><span id="climaxSub"></span></div>
       </div>
       <div class="hud-right">
         <div><b id="kills">0</b><small> 击倒</small></div>
         <div class="caption" id="levelText">等级 1</div>
       </div>
-      <div id="climaxHud" class="climax" hidden><div class="cl-top"><b id="climaxName"></b><span id="climaxLeft"></span></div><span class="bar clbar"><i id="climaxFill"></i></span><span id="climaxSub"></span></div>
       <div id="bossHud" class="boss" hidden>
         <div class="caption" id="bossName">荒原巨兽</div>
         <div class="bar bossbar"><i id="bossFill"></i></div>
@@ -73,7 +73,7 @@
       <div class="panel">
         <p class="kicker">荒原 · 冻原 · 机械城</p>
         <div class="hero"><img class="hero-logo" src="logo.png" alt=""><h1>断层档案</h1></div>
-        <p class="copy">世界正在断裂。你只管走位，技能会自己找到敌人。<br>捡经验升级、攒出构筑，击败每个世界第 4 分钟出现的首领，穿过断层进入下一站。</p>
+        <p class="copy">穿过三个世界，击败每个世界的首领。</p>
         <h3 class="pick-title">角色</h3>
         <div id="charPick" class="char-pick" role="radiogroup" aria-label="角色"></div>
         <p id="charDesc" class="start-desc"></p>
@@ -82,7 +82,7 @@
         <div class="row"><button id="startButton" class="primary" type="button">开始新一轮</button><span class="keyhint">Enter</span><button id="archiveButton" type="button">档案</button><button id="talentButton" type="button">天赋</button></div>
         <ul class="controls">
           <li><kbd>WASD</kbd> / <kbd>方向键</kbd> 移动</li>
-          <li><kbd>Space</kbd> 闪避，冲刺期间无敌</li>
+          <li><kbd>Space</kbd> 闪避</li>
           <li><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 选择升级</li>
           <li><kbd>Esc</kbd> 暂停与设置</li>
         </ul>
@@ -133,7 +133,7 @@
         <p class="kicker">首轮完成</p>
         <h2>三个世界已全部通过</h2>
         <div id="clearedStats" class="stats"></div>
-        <p class="copy">可以就此结束本轮并记录通关成绩，也可以带着现有构筑继续无尽：每过一道门，怪物更多、更硬，精英更频繁。</p>
+        <p class="copy">结束本轮，或带着现有构筑继续无尽。</p>
         <div class="row"><button id="clearedEnd" class="primary" type="button">结束本轮</button><button id="clearedEndless" type="button">继续无尽</button></div>
       </div>
     </div>
