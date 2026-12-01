@@ -13,8 +13,8 @@
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#1a1210">
-  <script type="module" crossorigin src="./assets/main-Bxrot5Fc.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/game-2a3C3y-C.js">
+  <script type="module" crossorigin src="./assets/main-DcW3gkLD.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/game-DxSncYLw.js">
   <link rel="stylesheet" crossorigin href="./assets/main-DBFPL-UW.css">
 </head>
 <body>
@@ -78,6 +78,7 @@
         <p id="charDesc" class="start-desc"></p>
         <div id="ascBox" class="asc" hidden><span class="pick-title">断层等级</span><button id="ascDown" type="button" aria-label="降低">◀</button><b id="ascLevel">0</b><button id="ascUp" type="button" aria-label="提高">▶</button><span id="ascText" class="caption"></span></div>
         <div id="continueBox" class="continue" hidden><button id="continueButton" class="primary" type="button">继续上一局</button><span id="continueInfo" class="caption"></span></div>
+        <div id="fallenBox" class="continue" hidden><button id="fallenButton" type="button"></button><span id="fallenInfo" class="caption"></span></div>
         <div class="row"><button id="startButton" class="primary" type="button">开始新一轮</button><span class="keyhint">Enter</span><button id="archiveButton" type="button">档案</button><button id="talentButton" type="button">天赋</button><button id="ranksButton" type="button">排行榜</button></div>
         <ul class="controls">
           <li><kbd>WASD</kbd> / <kbd>方向键</kbd> 移动</li>
@@ -208,7 +209,7 @@
           <h3>新解锁</h3>
           <div id="resultUnlocks" class="build"></div>
         </div>
-        <div class="row"><button id="retryButton" class="primary" type="button">再来一局</button><span class="keyhint">Enter</span><button id="menuButton" type="button">回到标题</button></div>
+        <div class="row"><button id="retryButton" class="primary" type="button">再来一局</button><span class="keyhint">Enter</span><button id="resultRevive" type="button" hidden></button><button id="menuButton" type="button">回到标题</button></div>
       </div>
     </div>
 
