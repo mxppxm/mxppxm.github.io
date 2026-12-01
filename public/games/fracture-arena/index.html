@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#1a1210">
-  <script type="module" crossorigin src="./assets/main-B1w_7Aro.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/game-nCBDHVa5.js">
-  <link rel="stylesheet" crossorigin href="./assets/main-nVm2zcCo.css">
+  <script type="module" crossorigin src="./assets/main-D_ImVhaa.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/game-D8Zfx2Ax.js">
+  <link rel="stylesheet" crossorigin href="./assets/main-DwJh37zP.css">
 </head>
 <body>
 <main>
@@ -78,7 +78,7 @@
         <p id="charDesc" class="start-desc"></p>
         <div id="ascBox" class="asc" hidden><span class="pick-title">断层等级</span><button id="ascDown" type="button" aria-label="降低">◀</button><b id="ascLevel">0</b><button id="ascUp" type="button" aria-label="提高">▶</button><span id="ascText" class="caption"></span></div>
         <div id="continueBox" class="continue" hidden><button id="continueButton" class="primary" type="button">继续上一局</button><span id="continueInfo" class="caption"></span></div>
-        <div class="row"><button id="startButton" class="primary" type="button">开始新一轮</button><span class="keyhint">Enter</span><button id="archiveButton" type="button">档案</button><button id="talentButton" type="button">天赋</button></div>
+        <div class="row"><button id="startButton" class="primary" type="button">开始新一轮</button><span class="keyhint">Enter</span><button id="archiveButton" type="button">档案</button><button id="talentButton" type="button">天赋</button><button id="ranksButton" type="button">排行榜</button></div>
         <ul class="controls">
           <li><kbd>WASD</kbd> / <kbd>方向键</kbd> 移动</li>
           <li><kbd>Space</kbd> 闪避</li>
@@ -108,6 +108,20 @@
         <h3>技能解锁</h3>
         <div id="archiveUnlocks" class="unlocks"></div>
         <div class="row"><button id="archiveBack" class="primary" type="button">返回</button><span class="keyhint">Esc</span></div>
+      </div>
+    </div>
+
+    <div id="ranks" class="overlay" hidden>
+      <div class="panel wide">
+        <p class="kicker">全球</p>
+        <h2>排行榜</h2>
+        <div class="rank-tabs">
+          <button id="rankTabClear" type="button" aria-pressed="true">最快通关</button><button id="rankTabDepth" type="button" aria-pressed="false">最远到达</button>
+          <span id="rankAsc" class="rank-asc">断层等级<button id="rankAscDown" type="button" aria-label="降低">◀</button><b id="rankAscLevel">0</b><button id="rankAscUp" type="button" aria-label="提高">▶</button></span>
+        </div>
+        <div id="rankList" class="rank-list"></div>
+        <p id="rankNote" class="note"></p>
+        <div class="row"><button id="ranksBack" class="primary" type="button">返回</button><span class="keyhint">Esc</span><span class="rank-name"><input id="rankRename" type="text" maxlength="12" placeholder="我的昵称" autocomplete="off" aria-label="我的昵称"><button id="rankRenameSave" type="button">改名</button></span></div>
       </div>
     </div>
 
@@ -142,7 +156,7 @@
         <p id="upgradeKicker" class="kicker"></p>
         <h2 id="upgradeTitle">选择一项升级</h2>
         <div id="cards" class="cards"></div>
-        <div class="offer-tools"><button id="rerollButton" type="button">刷新<small id="rerollLeft"></small><kbd id="rerollKey"></kbd></button><span id="banishLeft" class="caption"></span></div>
+        <div class="offer-tools"><button id="rerollButton" type="button">刷新<small id="rerollLeft"></small><kbd id="rerollKey"></kbd></button></div>
       </div>
     </div>
 
@@ -176,6 +190,12 @@
         <h3>本局构筑</h3>
         <div id="resultBuild" class="build"></div>
         <p id="resultReward" class="note"></p>
+        <div id="resultRank" class="rank-box" hidden>
+          <span id="rankText"></span>
+          <span id="rankNameRow" class="rank-name" hidden><input id="rankNameInput" type="text" maxlength="12" placeholder="昵称" autocomplete="off" aria-label="昵称"><button id="rankJoin" type="button">上榜</button></span>
+          <button id="rankRetry" type="button" hidden>重试</button>
+          <button id="rankOpen" type="button">看排行榜</button>
+        </div>
         <div id="resultUnlockBox" hidden>
           <h3>新解锁</h3>
           <div id="resultUnlocks" class="build"></div>
