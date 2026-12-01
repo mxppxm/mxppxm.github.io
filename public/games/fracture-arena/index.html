@@ -2,16 +2,20 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="断层档案">
 <title>断层档案</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#1a1210">
-  <script type="module" crossorigin src="./assets/main-BeBEQfe0.js"></script>
+  <script type="module" crossorigin src="./assets/main-CXLQfUQV.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/game-DsewJKAY.js">
-  <link rel="stylesheet" crossorigin href="./assets/main-CkMC5LDc.css">
+  <link rel="stylesheet" crossorigin href="./assets/main-CdCqFolb.css">
 </head>
 <body>
 <main>
@@ -58,6 +62,9 @@
       <canvas id="minimap" class="minimap" width="360" height="236" aria-label="小地图"></canvas>
       <button id="ult" class="ult" type="button" tabindex="-1"><i id="ultIcon"></i><span class="ult-body"><b id="ultName"></b><span class="ult-bar"><span id="ultFill"></span></span></span><kbd>Q</kbd></button>
       <div class="xp"><i id="xpFill"></i></div>
+      <button id="hudPause" class="hud-pause" type="button" aria-label="暂停"><i></i><i></i></button>
+      <button id="dashBtn" class="dash-btn" type="button" aria-label="闪避"><span>闪避</span></button>
+      <div id="stick" class="stick" hidden><i id="stickKnob"></i></div>
     </div>
 
     <div id="toast" class="toast" role="status" hidden></div>
@@ -153,6 +160,7 @@
           <label class="check"><input id="numbersToggle" type="checkbox">伤害数字</label>
           <label class="check"><input id="gestureToggle" type="checkbox">手势控制</label>
         </div>
+        <div id="touchActions" class="touch-actions"></div>
         <div class="row"><button id="resumeButton" class="primary" type="button">继续战斗</button><button id="quitButton" type="button">放弃本局</button></div>
       </div>
     </div>
