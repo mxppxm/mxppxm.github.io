@@ -44,7 +44,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
       </div>
 
       <div class="ai100-grid">
-        {liveProducts.map((product) => <Ai100Card product={product} />)}
+        {liveProducts.map((product) => <Ai100Card product={product} anchor={`product-${product.no}`} />)}
         {soonNos.map((no) => <Ai100Card soonNo={no} />)}
         {remaining > 0 && (
           <div class="ai100-card ai100-card--soon">
