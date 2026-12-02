@@ -1,0 +1,421 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import course from "../../../data/xiaodong-course.json";
+
+const mediaBase = "https://pub-62a0367d331f458a973799ce72761c28.r2.dev/videos/explainers/xiaodong-methodology";
+const bookUrl = "https://www.daoyuly.cn/xiaodong-methodology/";
+const description = "用一个虚构的项目周会，演示企业 Agent 的架构、记忆、工具调用和上线验证。11 期动画视频，覆盖《小懂工程方法论》序章至第 22 章。";
+const lessons = course.map((lesson) => {
+  const label = String(lesson.number).padStart(2, "0");
+  return {
+    ...lesson,
+    label,
+    id: "episode-" + lesson.number,
+    src: mediaBase + "/" + label + ".mp4",
+    poster: mediaBase + "/" + label + ".jpg",
+  };
+});
+const [first] = lessons;
+const total = lessons.reduce((seconds, lesson) => seconds + lesson.duration, 0);
+const groups = [
+  { title: "专题导读", lessons: lessons.filter((lesson) => !lesson.bookRange) },
+  { title: "按原书章序", lessons: lessons.filter((lesson) => lesson.bookRange) },
+];
+
+function timestamp(seconds: number) {
+  const whole = Math.floor(seconds);
+  return String(Math.floor(whole / 60)) + ":" + String(whole % 60).padStart(2, "0");
+}
+---
+
+<BaseLayout title="小懂工程方法论 · 视频课" description={description} image={first.poster}>
+  <div class="course section-inner" data-course>
+    <header class="course-heading">
+      <a href="/videos/" class="library-link">← 知识视频</a>
+      <h1>小懂工程方法论</h1>
+      <p class="course-summary">从一场项目周会出发，跟着动画看企业 Agent 怎样规划、用工具、记住信息和处理故障。</p>
+      <div class="course-meta">
+        <span>{lessons.length} 期 · 约 {Math.round(total / 60)} 分钟 · 中文字幕</span>
+        <a href={bookUrl} target="_blank" rel="noopener">刘道玉 AI 工作坊原书 ↗</a>
+        <a href="#course-episodes" class="course-jump">选集 ↓</a>
+      </div>
+    </header>
+
+    <div class="course-stage">
+      <section class="course-player" aria-label="课程播放器">
+        <video
+          controls
+          playsinline
+          preload="metadata"
+          width="1920"
+          height="1080"
+          src={first.src}
+          poster={first.poster}
+          aria-label={first.title}
+          data-course-video
+        ></video>
+        <p class="playback-error" role="status" hidden data-course-error>
+          视频暂时无法加载。<a href={first.src} target="_blank" rel="noopener" data-media-fallback>打开视频文件</a>
+        </p>
+        {lessons.map((lesson, index) => (
+          <section class="lesson-detail" data-lesson-detail={lesson.id} hidden={index !== 0}>
+            <p class="lesson-number">第 {lesson.number} 期{lesson.bookRange && " · " + lesson.bookRange}</p>
+            <h2>{lesson.title}</h2>
+            <p class="lesson-description">{lesson.description}</p>
+            <details open class="chapters">
+              <summary>本期章节</summary>
+              <ol>
+                {lesson.chapters.map(([offset, label]) => (
+                  <li>
+                    <a href={lesson.src + "#t=" + offset} data-seek={offset}>
+                      <time>{timestamp(Number(offset))}</time>
+                      <span>{label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          </section>
+        ))}
+      </section>
+
+      <nav class="course-outline" aria-label="选集" id="course-episodes">
+        <h2>课程目录</h2>
+        {groups.map((group) => (
+          <div class="episode-group">
+            <h3>{group.title}</h3>
+            <ol>
+              {group.lessons.map((lesson) => (
+                <li>
+                  <a
+                    class="episode-link"
+                    href={lesson.src}
+                    data-course-episode={lesson.id}
+                    data-src={lesson.src}
+                    data-poster={lesson.poster}
+                    data-title={lesson.title}
+                    aria-current={lesson.number === 1 ? "true" : undefined}
+                  >
+                    <span class="episode-number">{lesson.label}</span>
+                    <span class="episode-name">
+                      <strong>{lesson.title}</strong>
+                      {lesson.bookRange && <small>{lesson.bookRange}</small>}
+                    </span>
+                    <span class="episode-duration">{timestamp(Math.round(lesson.duration))}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))}
+      </nav>
+    </div>
+    <p class="course-credit">青禾项目和片中回执是教学案例。</p>
+  </div>
+</BaseLayout>
+
+<script>
+  const course = document.querySelector<HTMLElement>("[data-course]");
+  const video = course?.querySelector<HTMLVideoElement>("[data-course-video]");
+  const episodes = [...(course?.querySelectorAll<HTMLAnchorElement>("[data-course-episode]") ?? [])];
+  const details = [...(course?.querySelectorAll<HTMLElement>("[data-lesson-detail]") ?? [])];
+  const error = course?.querySelector<HTMLElement>("[data-course-error]");
+  const rawVideo = course?.querySelector<HTMLAnchorElement>("[data-media-fallback]");
+
+  if (course && video && error && rawVideo && episodes.length) {
+    let active = episodes[0];
+    let panel = details[0];
+    let pendingSeek: number | undefined;
+
+    const highlightChapter = () => {
+      const chapters = [...panel.querySelectorAll<HTMLAnchorElement>("[data-seek]")];
+      const step = chapters.filter((chapter) => Number(chapter.dataset.seek) <= video.currentTime).at(-1);
+      for (const chapter of chapters) {
+        if (chapter === step) chapter.setAttribute("aria-current", "step");
+        else chapter.removeAttribute("aria-current");
+      }
+    };
+
+    const selectEpisode = (episode: HTMLAnchorElement) => {
+      if (active !== episode) {
+        video.pause();
+        pendingSeek = undefined;
+        error.hidden = true;
+        active = episode;
+        video.poster = episode.dataset.poster ?? "";
+        video.src = rawVideo.href = episode.dataset.src ?? "";
+        video.setAttribute("aria-label", episode.dataset.title ?? "");
+      }
+      panel = details[episodes.indexOf(episode)];
+      for (const target of episodes) {
+        if (target === episode) target.setAttribute("aria-current", "true");
+        else target.removeAttribute("aria-current");
+      }
+      for (const detail of details) detail.hidden = detail !== panel;
+      highlightChapter();
+    };
+
+    const selectFromHash = () => {
+      const episodeId = window.location.hash.slice(1);
+      const match = episodes.find((episode) => episode.dataset.courseEpisode === episodeId);
+      selectEpisode(match ?? episodes[0]);
+    };
+
+    course.addEventListener("click", (event) => {
+      if (!(event instanceof MouseEvent) || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (!(event.target instanceof Element)) return;
+      const episode = event.target.closest<HTMLAnchorElement>("[data-course-episode]");
+      if (episode) {
+        event.preventDefault();
+        selectEpisode(episode);
+        history.replaceState(null, "", "#" + episode.dataset.courseEpisode);
+        if (matchMedia("(max-width: 860px)").matches) video.scrollIntoView({ block: "start" });
+        return;
+      }
+      const chapter = event.target.closest<HTMLAnchorElement>("[data-seek]");
+      if (!chapter) return;
+      event.preventDefault();
+      const seconds = Number(chapter.dataset.seek);
+      if (video.readyState >= HTMLMediaElement.HAVE_METADATA) video.currentTime = seconds;
+      else pendingSeek = seconds;
+      video.play().catch(() => {
+        if (video.error) error.hidden = false;
+      });
+    });
+
+    video.addEventListener("loadedmetadata", () => {
+      if (pendingSeek !== undefined) {
+        video.currentTime = pendingSeek;
+        pendingSeek = undefined;
+      }
+      highlightChapter();
+    });
+    video.addEventListener("timeupdate", highlightChapter);
+    video.addEventListener("error", () => { error.hidden = false; });
+    window.addEventListener("hashchange", selectFromHash);
+    selectFromHash();
+  }
+</script>
+
+<style>
+  .course {
+    --course-ink: #233c32;
+    --course-line: #d9e0d3;
+    --course-muted: #4d6259;
+    --course-paper: #f5f6ef;
+    max-width: 1260px;
+    padding-top: clamp(38px, 6vw, 80px);
+    padding-bottom: clamp(50px, 7vw, 92px);
+  }
+
+  .course-heading {
+    border-bottom: 1px solid var(--course-line);
+    margin-bottom: 24px;
+    padding-bottom: 26px;
+  }
+
+  .library-link {
+    color: var(--course-muted);
+    display: inline-block;
+    font-size: 0.86rem;
+    margin-bottom: 14px;
+  }
+
+  .course-heading h1 {
+    color: var(--course-ink);
+    font-family: "Noto Serif SC", "Songti SC", STSong, serif;
+    font-size: clamp(2.3rem, 6vw, 4.5rem);
+    letter-spacing: -0.035em;
+    line-height: 1.13;
+    margin: 0 0 13px;
+  }
+
+  .course-summary {
+    color: var(--text-secondary);
+    font-size: clamp(0.98rem, 2vw, 1.16rem);
+    margin: 0;
+    max-width: 43em;
+  }
+
+  .course-meta {
+    align-items: baseline;
+    color: var(--course-muted);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 0.84rem;
+    gap: 4px 18px;
+    margin-top: 14px;
+  }
+
+  .course-meta a, .playback-error a {
+    color: var(--course-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .course-jump { display: none; }
+
+  .course-stage {
+    align-items: start;
+    display: grid;
+    gap: clamp(20px, 3vw, 34px);
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 318px);
+  }
+
+  .course-player video {
+    aspect-ratio: 16 / 9;
+    background: #20382e;
+    border-radius: 12px;
+    box-shadow: var(--shadow-md);
+    display: block;
+    height: auto;
+    scroll-margin-top: 70px;
+    width: 100%;
+  }
+
+  .lesson-detail { margin-top: 22px; }
+
+  .lesson-detail h2 {
+    color: var(--course-ink);
+    font-size: clamp(1.24rem, 2.65vw, 1.63rem);
+    margin: 3px 0 7px;
+  }
+
+  .lesson-number {
+    color: var(--course-muted);
+    font-size: 0.78rem;
+    font-weight: 650;
+    margin: 0;
+  }
+
+  .lesson-description {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    margin: 0;
+  }
+
+  .playback-error {
+    background: var(--course-paper);
+    border-radius: 8px;
+    color: var(--course-ink);
+    margin: 12px 0;
+    padding: 8px 12px;
+  }
+
+  .chapters {
+    border-top: 1px solid var(--course-line);
+    margin-top: 21px;
+    padding-top: 12px;
+  }
+
+  .chapters summary {
+    color: var(--course-ink);
+    cursor: pointer;
+    font-size: 0.94rem;
+    font-weight: 650;
+  }
+
+  .chapters ol, .episode-group ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .chapters ol {
+    display: grid;
+    gap: 4px 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 10px;
+  }
+
+  .chapters a {
+    align-items: baseline;
+    border-radius: 6px;
+    color: var(--text-secondary);
+    display: flex;
+    font-size: 0.85rem;
+    gap: 8px;
+    line-height: 1.4;
+    padding: 7px 8px;
+  }
+
+  .chapters time {
+    color: var(--course-muted);
+    flex: 0 0 2.45em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chapters a:hover, .chapters a[aria-current="step"] {
+    background: #e7eee3;
+    color: var(--course-ink);
+  }
+
+  .course-outline {
+    background: var(--course-paper);
+    border: 1px solid var(--course-line);
+    border-radius: 12px;
+    padding: 17px 14px 15px;
+    scroll-margin-top: 70px;
+  }
+
+  .course-outline h2 {
+    color: var(--course-ink);
+    font-size: 1.17rem;
+    margin: 0 7px;
+  }
+
+  .episode-group h3 {
+    color: var(--course-muted);
+    font-size: 0.78rem;
+    font-weight: 650;
+    margin: 15px 7px 5px;
+  }
+
+  .episode-group ol { display: grid; gap: 2px; }
+
+  .episode-link {
+    border-left: 2px solid transparent;
+    border-radius: 5px;
+    color: var(--course-ink);
+    display: grid;
+    gap: 5px;
+    grid-template-columns: 1.45rem minmax(0, 1fr) auto;
+    line-height: 1.35;
+    padding: 8px 7px;
+    text-decoration: none;
+  }
+
+  .episode-link:hover, .episode-link[aria-current="true"] { background: #e7eee3; }
+  .episode-link[aria-current="true"] { border-left-color: #3b7157; }
+  .episode-name { min-width: 0; }
+  .episode-name strong { display: block; font-size: 0.87rem; font-weight: 650; }
+  .episode-name small { color: var(--course-muted); display: block; font-size: 0.71rem; margin-top: 2px; }
+
+  .episode-number, .episode-duration {
+    color: var(--course-muted);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    padding-top: 2px;
+  }
+
+  .course-credit {
+    border-top: 1px solid var(--course-line);
+    color: var(--course-muted);
+    font-size: 0.82rem;
+    margin: 32px 0 0;
+    padding-top: 13px;
+  }
+
+  .course a:focus-visible { outline: 2px solid #28654a; outline-offset: 2px; }
+
+  @media (max-width: 860px) {
+    .course { padding-inline: 16px; }
+    .course-stage { grid-template-columns: minmax(0, 1fr); }
+    .course-jump { display: inline-block; }
+    .course-outline { padding: 13px 12px; }
+  }
+
+  @media (max-width: 440px) {
+    .chapters ol { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
