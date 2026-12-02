@@ -1,0 +1,139 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout hideFooter title="搜索" description="在九日博客中搜索文章、小说章节、旅行攻略、AI 产品和知识视频。">
+  <section class="blog-search" aria-label="站内搜索">
+    <form id="blog-search-form" class="blog-search-form" role="search">
+      <input id="blog-search-query" type="search" maxlength="160" placeholder="搜索文章" aria-label="搜索文章" autocomplete="off" />
+      <button class="blog-search-icon" type="submit" aria-label="搜索" title="搜索">
+        <span class="blog-search-glass" aria-hidden="true"></span>
+      </button>
+      <button id="blog-search-smart" class="blog-search-icon blog-search-smart" type="button" aria-label="智能匹配" title="智能匹配，首次下载约 50 MiB" aria-pressed="false" hidden>
+        <span aria-hidden="true">✧</span>
+      </button>
+    </form>
+    <p id="blog-search-status" class="blog-search-sr-only" role="status"></p>
+    <p id="blog-search-message" class="blog-search-message" aria-hidden="true" hidden></p>
+    <ol id="blog-search-results" class="blog-search-results" aria-label="搜索结果"></ol>
+    <button id="blog-search-more" class="blog-search-icon blog-search-more" type="button" aria-label="查看更多结果" title="查看更多结果" hidden>
+      <span aria-hidden="true"></span>
+    </button>
+    <noscript>请开启 JavaScript 使用搜索。</noscript>
+  </section>
+</BaseLayout>
+
+<script>
+  import "../../lib/search/client.mjs";
+</script>
+
+<style is:global>
+  .blog-search {
+    max-width: 700px;
+    min-height: 56vh;
+    margin: 0 auto;
+    padding: 110px 24px 64px;
+  }
+  .blog-search-form {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px 4px 2px 0;
+    border-bottom: 1px solid var(--border-strong);
+  }
+  .blog-search-form:focus-within { border-color: var(--accent-dark); }
+  .blog-search-form input {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    padding: 0 6px;
+    border: 0;
+    outline: 0;
+    color: var(--text);
+    background: transparent;
+    font: inherit;
+    font-size: 1.06rem;
+  }
+  .blog-search-form input::placeholder { color: var(--text-secondary); opacity: .8; }
+  .blog-search-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 auto;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+  .blog-search-icon:hover { color: var(--accent-dark); background: var(--accent-light); }
+  .blog-search-glass {
+    position: relative;
+    width: 13px;
+    height: 13px;
+    margin: -2px 2px 0 0;
+    border: 1.6px solid currentColor;
+    border-radius: 50%;
+  }
+  .blog-search-glass::after {
+    content: "";
+    position: absolute;
+    right: -5px;
+    bottom: -3px;
+    width: 6px;
+    height: 1.6px;
+    border-radius: 1px;
+    background: currentColor;
+    transform: rotate(45deg);
+  }
+  .blog-search-smart { font-family: inherit; font-size: 1.5rem; line-height: 1; }
+  .blog-search-smart[aria-pressed="true"] {
+    color: var(--accent-dark);
+    background: var(--accent-light);
+  }
+  .blog-search-smart[data-loading] span { opacity: .48; }
+  .blog-search-message { margin: 22px 0 0; color: var(--text-secondary); font-size: .9rem; }
+  .blog-search-results { margin: 12px 0 0; padding: 0; list-style: none; }
+  .blog-search-result { padding: 15px 0; border-bottom: 1px solid var(--border-light); }
+  .blog-search-result a {
+    color: var(--text);
+    font-size: 1.03rem;
+    font-weight: 650;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .blog-search-result a:hover { color: var(--accent-dark); text-decoration: underline; }
+  .blog-search-result p {
+    margin: 3px 0 0;
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+    font-size: .9rem;
+    line-height: 1.65;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .blog-search-result p:empty { display: none; }
+  .blog-search-result mark { background: var(--accent-light); color: var(--accent-dark); }
+  .blog-search-more { margin: 10px auto 0; }
+  .blog-search-more span {
+    width: 8px;
+    height: 8px;
+    margin-top: -4px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+  .blog-search-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .blog-search [hidden] { display: none; }
+  .blog-search :is(a,button):focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
+  @media (max-width: 600px) { .blog-search { padding: 88px 16px 54px; } }
+</style>

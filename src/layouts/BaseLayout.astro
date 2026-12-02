@@ -2,7 +2,7 @@
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 
-const { title, description, image } = Astro.props;
+const { title, description, image, hideFooter = false } = Astro.props;
 const ogImage = image || "https://mxppxm.github.io/og-default.png";
 const currentUrl = new URL(Astro.url.pathname, Astro.site).href;
 ---
@@ -71,6 +71,6 @@ const currentUrl = new URL(Astro.url.pathname, Astro.site).href;
     <main>
       <slot />
     </main>
-    <Footer />
+    {!hideFooter && <Footer />}
   </body>
 </html>
