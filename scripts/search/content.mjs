@@ -91,7 +91,32 @@ export async function collectDocuments(dist) {
     };
   }).get();
 
-  return [...articles.filter(Boolean), ...travel, ...products, ...videos].filter(doc => doc.title);
+  const courseUrl = '/videos/xiaodong-methodology/';
+  const $course = await htmlFile(join(dist, 'videos', 'xiaodong-methodology'));
+  const courseTitle = clean($course('.course-heading h1').text());
+  const course = {
+    url: courseUrl,
+    title: courseTitle,
+    date: '',
+    category: '知识视频',
+    tags: [],
+    description: clean($course('meta[name="description"]').attr('content') || ''),
+    paragraphs: lines($course, $course('.course-summary')),
+  };
+  const lessons = $course('[data-lesson-detail]').map((_, lesson) => {
+    const node = $course(lesson);
+    return {
+      url: courseUrl + '#' + node.attr('data-lesson-detail'),
+      title: clean(node.find('h2').text()),
+      date: '',
+      category: '知识视频',
+      tags: [courseTitle],
+      description: clean(node.find('.lesson-description').text()),
+      paragraphs: lines($course, node.find('.chapters ol')),
+    };
+  }).get();
+
+  return [...articles.filter(Boolean), ...travel, ...products, ...videos, course, ...lessons].filter(doc => doc.title);
 }
 
 function escape(text) {
