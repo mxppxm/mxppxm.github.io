@@ -1,31 +1,38 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { articleReplacements, articleSlug, collectArticleArchive } from "../../lib/article-archive";
 
 export async function getStaticPaths() {
   const articles = await getCollection("articles");
+  const archived = collectArticleArchive(articles);
   return articles.map((article) => ({
     params: { slug: article.id.replace(/\.md$/, "") },
-    props: { article },
+    props: { article, archived: archived.has(articleSlug(article)) },
   }));
 }
 
-const { article } = Astro.props;
-const { Content } = await article.render();
+const { article, archived } = Astro.props;
+const { Content, headings } = await article.render();
+const replacement = articleReplacements.get(articleSlug(article));
 
 const isNovel = article.data.tags.some((t: string) => t.includes("小说"));
 const isGold = article.data.tags.some((t: string) => t.includes("黄金"));
 const isFinance = article.data.tags.some((t: string) => t.includes("财经"));
 const isSkill = article.data.tags.some((t: string) => t.includes("Skill"));
 const isPoetry = article.data.tags.some((t: string) => t.includes("毛泽东诗词"));
+const firstHeading = headings[0];
+const normalizeTitle = (title: string) => title.normalize("NFKC").replace(/\s+/gu, "");
+const repeatsTitle = !isPoetry && firstHeading?.depth === 1 &&
+  normalizeTitle(firstHeading.text) === normalizeTitle(article.data.title);
 
 let backUrl = "/#blog";
 let backLabel = "← 返回首页";
 if (isNovel) { backUrl = "/articles/novel/"; backLabel = "← 槐树下"; }
-if (isGold) { backUrl = "/articles/gold/"; backLabel = "← 黄金专区"; }
-if (isFinance) { backUrl = "/articles/finance/"; backLabel = "← 财经专区"; }
-if (isSkill) { backUrl = "/articles/skills/"; backLabel = "← Skill 工具箱"; }
-if (isPoetry) { backUrl = "/articles/poetry/"; backLabel = "← 诗词专区"; }
+if (isGold) { backUrl = "/articles/gold/"; backLabel = "← 黄金日报"; }
+if (isFinance) { backUrl = "/articles/finance/"; backLabel = "← 财经早报"; }
+if (isSkill) { backUrl = "/articles/skills/"; backLabel = "← Skill 笔记"; }
+if (isPoetry) { backUrl = "/articles/poetry/"; backLabel = "← 毛泽东诗词"; }
 
 // Navigation helpers
 let prevNav: { title: string; url: string } | null = null;
@@ -75,7 +82,7 @@ if (isPoetry) {
   title={article.data.title}
   description={article.data.description}
 >
-  <div class="article-page" data-search-published={String(!article.data.draft)} data-search-date={article.data.date.toISOString().slice(0, 10)}>
+  <div class:list={["article-page", { "editorial-reading": !isPoetry }]} data-search-published={String(!article.data.draft && !archived && !replacement)} data-search-date={article.data.date.toISOString().slice(0, 10)}>
     <div class="article-layout">
       <div class="article-main">
         <a href={backUrl} class="article-back">{backLabel}</a>
@@ -107,6 +114,8 @@ if (isPoetry) {
               year: "numeric", month: "long", day: "numeric",
             })}
           </div>
+          {archived && <p class="article-meta article-history">本文是往期内容，信息以发表日期为准。</p>}
+          {replacement && <p class="article-meta article-history"><a href={`/articles/${replacement}/`}>阅读整理版</a></p>}
           {article.data.tags.length > 0 && (
             <div class="article-tags">
               {article.data.tags.map((tag: string) => (
@@ -119,6 +128,7 @@ if (isPoetry) {
           class={`article-content${isPoetry ? " poem-content" : ""}`}
           data-poem-type={isPoetry ? article.data.poem_type || "" : undefined}
           data-cipai={isPoetry && article.data.cipai ? article.data.cipai : undefined}
+          data-repeated-title={repeatsTitle ? "" : undefined}
         >
           <Content />
         </div>
@@ -431,4 +441,8 @@ if (isPoetry) {
     font-size: 14px; font-weight: 500; color: var(--text-secondary);
     line-height: 1.4;
   }
+</style>
+
+<style>
+  .article-history { margin-top: 8px; }
 </style>

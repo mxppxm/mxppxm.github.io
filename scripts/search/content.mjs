@@ -2,6 +2,8 @@ import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { load } from 'cheerio';
 
+const archivedTravelPages = new Set(['almaty', 'datong', 'georgia']);
+
 function clean(text) {
   return text.replace(/\s+/gu, ' ').trim();
 }
@@ -50,7 +52,8 @@ export async function collectDocuments(dist) {
     };
   }));
 
-  const travel = await Promise.all((await childPages(dist, 'travel')).map(async slug => {
+  const travelSlugs = (await childPages(dist, 'travel')).filter(slug => !archivedTravelPages.has(slug));
+  const travel = await Promise.all(travelSlugs.map(async slug => {
     const $ = await htmlFile(join(dist, 'travel', slug));
     return {
       url: '/travel/' + slug + '/',
