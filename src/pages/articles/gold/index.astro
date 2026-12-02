@@ -2,13 +2,17 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 
-const articles = (await getCollection("articles"))
-  .filter((a) => a.data.tags.some((t) => t.includes("黄金")))
+import { articleSlug, collectArticleArchive } from "../../../lib/article-archive";
+
+const collection = await getCollection("articles");
+const archived = collectArticleArchive(collection);
+const articles = collection
+  .filter((a) => !a.data.draft && !archived.has(articleSlug(a)) && a.data.tags.some((t) => t.includes("黄金")))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 ---
 
 <BaseLayout
-  title="🏆 黄金专区"
+  title="🏆 黄金日报"
   description="黄金市场日报、趋势分析、投资洞察 — 九日"
 >
   <div class="listing-page">
@@ -16,16 +20,12 @@ const articles = (await getCollection("articles"))
     <div class="listing-hero listing-hero-gold">
       <div class="listing-hero-inner">
         <span class="listing-hero-icon">🏆</span>
-        <h1>黄金专区</h1>
-        <p>每日黄金市场日报，覆盖国际金价、人民币换算、多空分析、投资建议。追踪黄金，从这里开始。</p>
+        <h1>黄金日报</h1>
+        <p>最近七期黄金市场日报，含国际金价、人民币折算和行情分析。</p>
         <div class="listing-stats">
           <div class="listing-stat">
             <span class="listing-stat-num">{articles.length}</span>
             <span class="listing-stat-label">篇分析报告</span>
-          </div>
-          <div class="listing-stat">
-            <span class="listing-stat-num">📊</span>
-            <span class="listing-stat-label">持续更新中</span>
           </div>
         </div>
       </div>
@@ -38,7 +38,7 @@ const articles = (await getCollection("articles"))
           const slug = article.id.replace(/\.md$/, "");
           const url = `/articles/${slug}/`;
           return (
-            <article class="listing-card" onclick={`location.href='${url}'`}>
+            <article class="listing-card">
               <div class="listing-card-date">
                 {article.data.date.toLocaleDateString("zh-CN", { month: "short", day: "numeric" })}
               </div>

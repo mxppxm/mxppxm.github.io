@@ -8,7 +8,7 @@ const articles = (await getCollection("articles"))
 ---
 
 <BaseLayout
-  title="🧰 Skill 工具箱"
+  title="🧰 Skill 笔记"
   description="Clacky AI Skill 开发 — 九日"
 >
   <div class="listing-page">
@@ -16,7 +16,7 @@ const articles = (await getCollection("articles"))
     <div class="listing-hero listing-hero-skill">
       <div class="listing-hero-inner">
         <span class="listing-hero-icon">🧰</span>
-        <h1>Skill 工具箱</h1>
+        <h1>Skill 笔记</h1>
         <p>Clacky AI Skill 开发笔记。记录每个 Skill 的设计思路、技术方案和使用方法。</p>
         <div class="listing-stats">
           <div class="listing-stat">
@@ -39,7 +39,7 @@ const articles = (await getCollection("articles"))
             const slug = article.id.replace(/\.md$/, "");
             const url = `/articles/${slug}/`;
             return (
-              <article class="listing-card" onclick={`location.href='${url}'`}>
+              <article class="listing-card">
                 <div class="listing-card-date">
                   {article.data.date.toLocaleDateString("zh-CN", { month: "short", day: "numeric" })}
                 </div>
