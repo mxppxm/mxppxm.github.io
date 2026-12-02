@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { explainerVideos } from "../../data/explainer-videos";
+import xiaodongCourse from "../../data/xiaodong-course.json";
 
 const fmt = (s: number) => {
   const h = Math.floor(s / 3600);
@@ -23,7 +24,7 @@ const first = explainerVideos[0];
       <a href="/videos/xiaodong-methodology/" class="kv-course-entry">
         <div>
           <h2>小懂工程方法论</h2>
-          <p>全 11 期，用周会案例和动画讲解 Agent 的工程实践。</p>
+          <p>全 {xiaodongCourse.length} 期，用周会案例和动画讲解 Agent 的工程实践。</p>
         </div>
         <span class="kv-course-cta">查看课程 <span aria-hidden="true">→</span></span>
       </a>
