@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { explainerVideos } from "../../data/explainer-videos";
+import xiaodongCourse from "../../data/xiaodong-course.json";
 
 const fmt = (s: number) => {
   const h = Math.floor(s / 3600);
@@ -19,6 +20,14 @@ const first = explainerVideos[0];
   <section class="section kv-section">
     <div class="section-inner">
       <h1 class="section-title">知识视频</h1>
+
+      <a href="/videos/xiaodong-methodology/" class="kv-course-entry">
+        <div>
+          <h2>小懂工程方法论</h2>
+          <p>全 {xiaodongCourse.length} 期，用周会案例和动画讲解 Agent 的工程实践。</p>
+        </div>
+        <span class="kv-course-cta">查看课程 <span aria-hidden="true">→</span></span>
+      </a>
 
       <div class="kv-stage">
         <div class="kv-player">
@@ -91,6 +100,37 @@ const first = explainerVideos[0];
 
   <style>
     .kv-section { padding-top: 72px; }
+    .kv-course-entry {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+      margin-bottom: 24px;
+      padding: 20px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-lg);
+      color: var(--text);
+      text-decoration: none;
+    }
+    .kv-course-entry:hover { background: var(--bg-warm); }
+    .kv-course-entry:focus-visible {
+      outline: 2px solid var(--accent-dark);
+      outline-offset: 3px;
+    }
+    .kv-course-entry h2 { margin: 0 0 4px; font-size: 20px; }
+    .kv-course-entry p { margin: 0; color: var(--text-secondary); }
+    .kv-course-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent-dark);
+      font-size: 14px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
     .kv-stage {
       display: grid;
       grid-template-columns: minmax(0, 1fr) 320px;
