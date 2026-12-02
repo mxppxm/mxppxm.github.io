@@ -1,420 +1,102 @@
 ---
-// Header component — custom CSS style (green theme)
+import { currentNavigation, primaryNavigation } from "../data/site-navigation";
+import SiteBrand from "./SiteBrand.astro";
+
+const path = Astro.url.pathname;
+const active = currentNavigation(path);
 ---
 
-<header class="site-header">
-  <div class="header-inner">
-    <a href="/" class="site-title">☀️ 九日</a>
-    <a href="/countdown/" class="header-countdown" id="header-countdown" title="点击查看 30 岁生日倒计时">
-      <span class="hc-unit"><b id="hc-d">--</b><i>天</i></span>
-      <span class="hc-unit"><b id="hc-h">--</b><i>时</i></span>
-      <span class="hc-unit"><b id="hc-m">--</b><i>分</i></span>
-      <span class="hc-unit"><b id="hc-s">--</b><i>秒</i></span>
-    </a>
-    <nav class="site-nav">
-      <a href="/articles/gold/">黄金</a>
-      <a href="/articles/novel/">槐树下</a>
-      <a href="/articles/essays/">杂文</a>
-      <a href="/articles/skills/">Skill</a>
-      <a href="/articles/poetry/">诗词</a>
-      <a href="/travel/">旅行</a>
-      <a href="/ai-products/">AI 产品</a>
-      <a href="/videos/">知识视频</a>
-      <div class="nav-dropdown">
-        <span class="nav-dropdown-trigger">项目 ▾</span>
-        <div class="nav-dropdown-menu">
-          <a href="https://skin.ziqianyijia.cn/" target="_blank" rel="noopener" class="dropdown-project">
-            <span class="dropdown-project-icon">
-              <img src="/logo.png" alt="皮肤检测器" width="22" height="22" style="border-radius:5px;" />
-            </span>
-            <div class="dropdown-project-info">
-              <div class="dropdown-project-name">皮肤检测器</div>
-              <div class="dropdown-project-desc">AI 肤质分析 · skin.ziqianyijia.cn</div>
-            </div>
-            <span class="dropdown-project-arrow">↗</span>
-          </a>
-        </div>
-      </div>
-      <a href="/search/">搜索</a>
-      <a href="https://github.com/mxppxm" target="_blank" rel="noopener">GitHub</a>
-      <button class="nav-cooperate-btn" id="cooperate-btn">
-        <span class="cooperate-dot"></span> 开放合作
+<header class="site-header masthead">
+  <div class="masthead-inner">
+    <SiteBrand class="masthead-brand" current={path === "/"} />
+    <div class="masthead-actions">
+      <a class="masthead-search" href="/search/" aria-current={path === "/search/" ? "page" : undefined}>
+        <span class="search-symbol" aria-hidden="true"></span><span>搜索</span>
+      </a>
+      <button type="button" class="masthead-toggle" aria-controls="site-navigation" aria-expanded="false" hidden>
+        <span aria-hidden="true"></span>菜单
       </button>
+    </div>
+    <nav class="masthead-nav" id="site-navigation" aria-label="主导航">
+      {primaryNavigation.map(({ label, href }) => (
+        <a href={href} aria-current={active === href ? (path === href ? "page" : "location") : undefined}>{label}</a>
+      ))}
     </nav>
-    <button class="mobile-menu-btn" onclick="document.querySelector('.mobile-nav').classList.toggle('active')">☰</button>
   </div>
 </header>
 
-<nav class="mobile-nav">
-  <a href="/articles/gold/">🏆 黄金</a>
-  <a href="/articles/novel/">🌳 槐树下</a>
-  <a href="/articles/essays/">📝 杂文</a>
-  <a href="/articles/skills/">🧰 Skill</a>
-  <a href="/articles/poetry/">📜 诗词</a>
-  <a href="/travel/">🧭 旅行</a>
-  <a href="/ai-products/">🧪 AI 产品（100 个）</a>
-  <a href="/videos/">🎬 知识视频</a>
-  <a href="/search/">搜索</a>
-  <a href="https://skin.ziqianyijia.cn/" target="_blank" rel="noopener">🔬 皮肤检测器</a>
-  <a href="https://github.com/mxppxm" target="_blank" rel="noopener">GitHub</a>
-  <button class="nav-cooperate-btn mobile" id="cooperate-btn-mobile">
-    <span class="cooperate-dot"></span> 开放合作
-  </button>
-</nav>
-
-<!-- 合作弹窗 -->
-<div class="cooperate-overlay" id="cooperate-overlay">
-  <div class="cooperate-modal">
-    <button class="cooperate-close" id="cooperate-close">&times;</button>
-    <span class="cooperate-dot large"></span>
-    <h3>开放合作中</h3>
-    <p>有想法就聊聊，别客气 👋</p>
-    <div class="cooperate-email-row">
-      <code id="cooperate-email">2695409102@qq.com</code>
-      <button class="cooperate-copy-btn" id="cooperate-copy-btn">复制</button>
+<dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-dialog-title">
+  <div class="contact-dialog-body">
+    <button type="button" class="contact-close" aria-label="关闭" autofocus>×</button>
+    <h2 id="contact-dialog-title">联系与订阅</h2>
+    <p>有项目想聊，可以发邮件给我。</p>
+    <div class="contact-email">
+      <a href="mailto:2695409102@qq.com" id="cooperate-email">2695409102@qq.com</a>
+      <button type="button" id="cooperate-copy-btn">复制邮箱</button>
     </div>
-    <span class="cooperate-copied" id="cooperate-copied">已复制 ✓</span>
-
-    <div class="cooperate-subscribe">
-      <p class="cooperate-subscribe-title">💌 或者订阅更新</p>
-      <p class="cooperate-subscribe-desc">留个邮箱，新文章发布后第一时间邮件通知你，随时可退订。</p>
-      <form id="subscribe-form" class="subscribe-form" novalidate>
-        <input
-          type="email"
-          id="subscribe-email"
-          class="subscribe-input"
-          placeholder="you@example.com"
-          required
-          autocomplete="email"
-        />
-        <button type="submit" class="subscribe-btn" id="subscribe-btn">订阅</button>
-      </form>
-      <p class="subscribe-msg" id="subscribe-msg"></p>
-    </div>
+    <span class="contact-announcement" id="cooperate-copied" role="status"></span>
+    <form id="subscribe-form" class="contact-subscribe" novalidate>
+      <label for="subscribe-email">订阅新文章</label>
+      <div class="contact-email">
+        <input type="email" id="subscribe-email" placeholder="邮箱地址" autocomplete="email" required />
+        <button type="submit" id="subscribe-btn">订阅</button>
+      </div>
+      <p class="subscribe-msg" id="subscribe-msg" role="status"></p>
+    </form>
   </div>
-</div>
-
-<style is:global>
-  /* 头部倒计时 — 紧贴 logo，带单位 */
-  .header-countdown {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    margin-left: 6px;
-    padding: 4px 12px;
-    border-radius: 20px;
-    background: linear-gradient(135deg, rgba(7,193,96,0.12), rgba(7,193,96,0.05));
-    border: 1px solid rgba(7,193,96,0.22);
-    text-decoration: none;
-    white-space: nowrap;
-    user-select: none;
-    line-height: 1;
-    transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
-  }
-  .header-countdown:hover {
-    background: linear-gradient(135deg, rgba(7,193,96,0.22), rgba(7,193,96,0.1));
-    border-color: rgba(7,193,96,0.4);
-    transform: translateY(-1px);
-  }
-  .header-countdown .hc-unit {
-    display: inline-flex;
-    align-items: baseline;
-    font-variant-numeric: tabular-nums;
-  }
-  .header-countdown b {
-    font-size: 14px;
-    font-weight: 750;
-    color: var(--accent-dark, #06a050);
-    letter-spacing: 0.3px;
-  }
-  .header-countdown i {
-    font-style: normal;
-    font-size: 10px;
-    font-weight: 500;
-    color: rgba(6,160,80,0.6);
-    margin-left: 2px;
-    margin-right: 4px;
-  }
-  .header-countdown .hc-unit:last-child i { margin-right: 0; }
-  @media (max-width: 900px) {
-    .header-countdown { display: none; }
-  }
-
-  .nav-cooperate-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    font-weight: 620;
-    color: var(--accent-dark);
-    background: var(--accent-light);
-    padding: 5px 14px;
-    border-radius: 20px;
-    border: 1px solid rgba(7,193,96,0.14);
-    cursor: pointer;
-    font-family: inherit;
-    transition: background 0.2s, transform 0.2s;
-  }
-  .nav-cooperate-btn:hover {
-    background: rgba(7,193,96,0.18);
-    transform: translateY(-1px);
-  }
-
-  .nav-cooperate-btn.mobile {
-    width: 100%;
-    justify-content: center;
-    padding: 12px 20px;
-    font-size: 15px;
-    border-radius: 12px;
-  }
-  .mobile-nav .nav-cooperate-btn.mobile {
-    background: var(--accent-light);
-    border: 1px solid rgba(7,193,96,0.14);
-    color: var(--accent-dark);
-  }
-
-  .cooperate-dot {
-    width: 6px; height: 6px;
-    background: var(--accent, #07c160);
-    border-radius: 50%;
-    animation: cooperateDotPulse 2.5s ease-in-out infinite;
-    flex-shrink: 0;
-  }
-  .cooperate-dot.large {
-    width: 10px; height: 10px;
-    margin-bottom: 12px;
-  }
-  @keyframes cooperateDotPulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.3; transform: scale(0.8); }
-  }
-
-  /* Modal */
-  .cooperate-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    background: rgba(0,0,0,0.45);
-    backdrop-filter: blur(4px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.25s ease;
-  }
-  .cooperate-overlay.open {
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  .cooperate-modal {
-    background: var(--surface, #fff);
-    border-radius: 20px;
-    padding: 40px 36px 32px;
-    text-align: center;
-    max-width: 380px;
-    width: 90%;
-    position: relative;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
-    transform: translateY(12px);
-    transition: transform 0.25s ease;
-  }
-  .cooperate-overlay.open .cooperate-modal {
-    transform: translateY(0);
-  }
-
-  .cooperate-close {
-    position: absolute;
-    top: 12px; right: 16px;
-    background: none; border: none;
-    font-size: 24px; color: var(--text-secondary);
-    cursor: pointer; line-height: 1;
-    padding: 4px 8px; border-radius: 8px;
-    transition: background 0.15s;
-  }
-  .cooperate-close:hover { background: var(--accent-light); }
-
-  .cooperate-modal h3 {
-    font-size: 20px; font-weight: 700;
-    margin: 0 0 4px;
-    color: var(--text-primary);
-  }
-  .cooperate-modal p {
-    font-size: 14px; color: var(--text-secondary);
-    margin: 0 0 20px;
-  }
-
-  .cooperate-email-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: var(--bg, #f7f5f0);
-    border-radius: 12px;
-    padding: 6px 6px 6px 16px;
-  }
-  .cooperate-email-row code {
-    font-size: 14px;
-    color: var(--text-primary);
-    font-family: 'SF Mono', 'Menlo', monospace;
-    word-break: break-all;
-    flex: 1;
-    background: none;
-    padding: 0;
-  }
-
-  .cooperate-copy-btn {
-    flex-shrink: 0;
-    background: var(--accent, #07c160);
-    color: #fff;
-    border: none;
-    padding: 8px 18px;
-    border-radius: 10px;
-    font-size: 13px; font-weight: 600;
-    cursor: pointer;
-    font-family: inherit;
-    transition: background 0.15s, transform 0.15s;
-  }
-  .cooperate-copy-btn:hover {
-    background: #06a050;
-  }
-  .cooperate-copy-btn:active {
-    transform: scale(0.96);
-  }
-
-  .cooperate-copied {
-    display: inline-block;
-    margin-top: 10px;
-    font-size: 12px;
-    color: var(--accent);
-    opacity: 0;
-    transition: opacity 0.3s;
-  }
-  .cooperate-copied.show {
-    opacity: 1;
-  }
-
-  /* 弹窗内订阅区 */
-  .cooperate-subscribe {
-    margin-top: 24px;
-    padding-top: 20px;
-    border-top: 1px solid var(--border, rgba(0,0,0,0.08));
-    text-align: left;
-  }
-  .cooperate-subscribe-title {
-    font-size: 15px;
-    font-weight: 650;
-    margin: 0 0 4px;
-    color: var(--text-primary);
-  }
-  .cooperate-subscribe-desc {
-    font-size: 13px;
-    color: var(--text-secondary);
-    margin: 0 0 12px;
-    line-height: 1.5;
-  }
-  .subscribe-form {
-    display: flex;
-    gap: 8px;
-  }
-  .subscribe-input {
-    flex: 1;
-    min-width: 0;
-    padding: 10px 14px;
-    border-radius: 10px;
-    border: 1.5px solid var(--border-strong, rgba(0,0,0,0.14));
-    background: var(--bg, #f7f5f0);
-    color: var(--text-primary);
-    font-size: 14px;
-    font-family: inherit;
-    transition: border-color 0.25s, box-shadow 0.25s;
-  }
-  .subscribe-input:focus {
-    outline: none;
-    border-color: var(--accent, #07c160);
-    box-shadow: 0 0 0 3px rgba(7,193,96,0.15);
-  }
-  .subscribe-btn {
-    flex-shrink: 0;
-    padding: 10px 20px;
-    border: none;
-    border-radius: 10px;
-    background: var(--accent, #07c160);
-    color: #fff;
-    font-size: 13.5px;
-    font-weight: 600;
-    cursor: pointer;
-    font-family: inherit;
-    transition: background 0.15s, opacity 0.2s;
-  }
-  .subscribe-btn:hover { background: #06a050; }
-  .subscribe-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-  .subscribe-msg {
-    font-size: 12.5px;
-    margin: 10px 0 0;
-    min-height: 1.1rem;
-    line-height: 1.5;
-  }
-  .subscribe-msg.ok { color: var(--accent-dark, #06a050); font-weight: 500; }
-  .subscribe-msg.error { color: #d9534f; }
-</style>
+</dialog>
 
 <script is:inline>
-/* 头部倒计时 — 30 岁生日（2026-11-30 00:00 北京时间），带单位 */
-const HEADER_TARGET = new Date("2026-11-30T00:00:00+08:00");
-const headerTimer = document.getElementById("header-countdown");
-const headerPad = (n) => String(n).padStart(2, "0");
+(function () {
+const header = document.querySelector(".masthead");
+const menuToggle = header.querySelector(".masthead-toggle");
+const navigation = header.querySelector("#site-navigation");
+const mobile = matchMedia("(max-width: 760px)");
+const dialog = document.querySelector("#contact-dialog");
+const copyBtn = document.querySelector("#cooperate-copy-btn");
+const copied = document.querySelector("#cooperate-copied");
+const email = document.querySelector("#cooperate-email");
 
-function tickHeaderTimer() {
-  if (!headerTimer) return;
-  const diffMs = HEADER_TARGET - Date.now();
-  let d, h, m, s;
-  if (diffMs <= 0) {
-    d = h = m = s = "00";
-  } else {
-    const secTotal = Math.floor(diffMs / 1000);
-    d = headerPad(Math.floor(secTotal / 86400));
-    h = headerPad(Math.floor((secTotal % 86400) / 3600));
-    m = headerPad(Math.floor((secTotal % 3600) / 60));
-    s = headerPad(secTotal % 60);
+function setMenu(open, restoreFocus = false) {
+  menuToggle.setAttribute("aria-expanded", String(open));
+  header.toggleAttribute("data-menu-open", open);
+  if (restoreFocus) menuToggle.focus();
+}
+
+header.setAttribute("data-menu-ready", "");
+menuToggle.hidden = false;
+menuToggle.addEventListener("click", () => {
+  const open = menuToggle.getAttribute("aria-expanded") !== "true";
+  setMenu(open);
+  if (open) navigation.querySelector("a").focus();
+});
+mobile.addEventListener("change", () => setMenu(false));
+navigation.addEventListener("click", (event) => {
+  if (event.target.closest("a")) setMenu(false);
+});
+document.addEventListener("click", (event) => {
+  if (!header.contains(event.target) && !dialog.contains(event.target)) setMenu(false);
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && header.hasAttribute("data-menu-open") && !dialog.open) {
+    setMenu(false, true);
   }
-  document.getElementById("hc-d").textContent = d;
-  document.getElementById("hc-h").textContent = h;
-  document.getElementById("hc-m").textContent = m;
-  document.getElementById("hc-s").textContent = s;
-}
-
-tickHeaderTimer();
-setInterval(tickHeaderTimer, 1000);
-
-const overlay = document.getElementById('cooperate-overlay');
-const emailEl = document.getElementById('cooperate-email');
-const copyBtn = document.getElementById('cooperate-copy-btn');
-const copiedHint = document.getElementById('cooperate-copied');
-
-function openCooperate() {
-  overlay.classList.add('open');
-}
-function closeCooperate() {
-  overlay.classList.remove('open');
-}
-
-document.getElementById('cooperate-btn').addEventListener('click', openCooperate);
-document.getElementById('cooperate-btn-mobile').addEventListener('click', openCooperate);
-document.getElementById('cooperate-close').addEventListener('click', closeCooperate);
-overlay.addEventListener('click', function(e) {
-  if (e.target === overlay) closeCooperate();
 });
 
-copyBtn.addEventListener('click', function() {
-  navigator.clipboard.writeText(emailEl.textContent).then(function() {
-    copiedHint.classList.add('show');
-    copyBtn.textContent = '已复制';
-    setTimeout(function() {
-      copiedHint.classList.remove('show');
-      copyBtn.textContent = '复制';
-    }, 2000);
-  });
+for (const trigger of document.querySelectorAll("[data-contact-open]")) {
+  trigger.addEventListener("click", () => dialog.showModal());
+}
+dialog.querySelector(".contact-close").addEventListener("click", () => dialog.close());
+dialog.addEventListener("click", (event) => {
+  if (event.target === dialog) dialog.close();
+});
+copyBtn.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(email.textContent.trim());
+    copied.textContent = "邮箱已复制";
+  } catch {
+    copied.textContent = "请手动复制上方邮箱地址";
+  }
 });
 
 /* ---- 邮件订阅（弹窗内） ---- */
@@ -474,4 +156,5 @@ function showSubMsg(text, kind) {
   subMsg.textContent = text;
   subMsg.className = "subscribe-msg " + kind;
 }
+})();
 </script>

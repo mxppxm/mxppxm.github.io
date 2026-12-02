@@ -2,30 +2,37 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 
-const articles = (await getCollection("articles"))
+import { articleReplacements, articleSlug, collectArticleArchive } from "../../../lib/article-archive";
+
+const collection = await getCollection("articles");
+const archived = collectArticleArchive(collection);
+const articles = collection
   .filter((a) => {
     const tags = a.data.tags;
     const isNovel = tags.some((t: string) => t.includes("小说"));
     const isGold = tags.some((t: string) => t.includes("黄金"));
-    return !isNovel && !isGold;
+    const isFinance = tags.some((tag) => tag.includes("财经"));
+    const slug = articleSlug(a);
+    return !a.data.draft && !isNovel && !isGold && !isFinance && !archived.has(slug) && !articleReplacements.has(slug);
   })
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 ---
 
 <BaseLayout
-  title="📝 杂文"
+  title="📝 随笔与笔记"
   description="旅行、生活、技术随想 — 九日"
 >
   <div class="listing-page">
     <div class="listing-hero">
       <div class="listing-hero-inner">
-        <h1>杂文</h1>
-        <p>旅行手记、生活随想、技术之外的一切。</p>
+        <h1>随笔与笔记</h1>
+        <p>生活随想、技术笔记和读书记录。</p>
         <div class="listing-stats">
           <div class="listing-stat">
             <span class="listing-stat-num">{articles.length}</span>
             <span class="listing-stat-label">篇</span>
           </div>
+          <a href="/articles/finance/">财经早报</a>
         </div>
       </div>
     </div>
@@ -37,7 +44,7 @@ const articles = (await getCollection("articles"))
             const slug = article.id.replace(/\.md$/, "");
             const url = `/articles/${slug}/`;
             return (
-              <article class="listing-card" onclick={`location.href='${url}'`}>
+              <article class="listing-card">
                 <div class="listing-card-date">
                   {article.data.date.toLocaleDateString("zh-CN", { month: "short", day: "numeric" })}
                 </div>

@@ -42,7 +42,7 @@ const articles = (await getCollection("articles"))
           const url = `/articles/${slug}/`;
           const chNum = parseInt(article.id.match(/chapter-(\d+)/)?.[1] || "0");
           return (
-            <article class="listing-card" onclick={`location.href='${url}'`}>
+            <article class="listing-card">
               <div class="listing-card-date">
                 {idx === 0 ? <span style="color:var(--accent);font-weight:700;">最新</span> : chNum > 0 ? `第${chNum}章` : `总纲`}
               </div>
