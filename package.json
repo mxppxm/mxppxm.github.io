@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/build-search.mjs",
     "preview": "astro preview"
   },
   "dependencies": {
@@ -13,5 +13,12 @@
     "beercss": "^4.0.23",
     "material-dynamic-colors": "^1.1.4",
     "remark-breaks": "^4.0.0"
+  },
+  "devDependencies": {
+    "cheerio": "1.1.2",
+    "pagefind": "1.6.0"
+  },
+  "optionalDependencies": {
+    "@huggingface/transformers": "3.8.1"
   }
 }

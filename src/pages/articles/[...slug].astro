@@ -75,7 +75,7 @@ if (isPoetry) {
   title={article.data.title}
   description={article.data.description}
 >
-  <div class="article-page">
+  <div class="article-page" data-search-published={String(!article.data.draft)} data-search-date={article.data.date.toISOString().slice(0, 10)}>
     <div class="article-layout">
       <div class="article-main">
         <a href={backUrl} class="article-back">{backLabel}</a>
