@@ -14,11 +14,6 @@ const currentUrl = new URL(Astro.url.pathname, Astro.site).href;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/favicon.png" type="image/png" />
 
-    <!-- 预热 Vimeo：DNS + TLS 提前握手，视频加载快 300-600ms -->
-    <link rel="preconnect" href="https://player.vimeo.com" />
-    <link rel="preconnect" href="https://i.vimeocdn.com" />
-    <link rel="dns-prefetch" href="https://f.vimeocdn.com" />
-    <link rel="preload" href="https://player.vimeo.com/api/player.js" as="script" />
     <title>{title} — 九日</title>
     <meta name="description" content={description} />
 
@@ -48,6 +43,7 @@ const currentUrl = new URL(Astro.url.pathname, Astro.site).href;
 
     <!-- Custom CSS (single source, no framework conflict) -->
     <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/editorial.css" />
 
     <!-- 图片灯箱：正文图片点击预览大图 -->
     <script is:inline src="/js/lightbox.js" defer></script>
@@ -66,9 +62,10 @@ const currentUrl = new URL(Astro.url.pathname, Astro.site).href;
       })();
     </script>
   </head>
-  <body>
+  <body class="editorial-site">
+    <a class="skip-to-content" href="#main-content">跳到正文</a>
     <Header />
-    <main>
+    <main id="main-content" tabindex="-1">
       <slot />
     </main>
     {!hideFooter && <Footer />}

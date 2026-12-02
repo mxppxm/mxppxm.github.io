@@ -1,0 +1,10 @@
+---
+interface Props {
+  class: string;
+  current?: boolean;
+}
+
+const { class: className, current = false } = Astro.props;
+---
+
+<a href="/" class={className} aria-current={current ? "page" : undefined}>☀️ 九日</a>

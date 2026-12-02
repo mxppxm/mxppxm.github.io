@@ -47,7 +47,7 @@ const periodCounts = {
           const periodLabel = article.data.period || "";
           const dateStr = article.data.date.toLocaleDateString("zh-CN", { year: "numeric" });
           return (
-            <article class="listing-card" onclick={`location.href='${url}'`}>
+            <article class="listing-card">
               <div class="listing-card-date">
                 {cipaiLabel || dateStr}
               </div>

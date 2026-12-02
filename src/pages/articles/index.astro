@@ -1,0 +1,22 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SectionHeading from "../../components/SectionHeading.astro";
+import { articleSections } from "../../data/site-navigation";
+---
+
+<BaseLayout title="文章" description="九日博客的文章目录，包括随笔、技术笔记、小说、诗词和市场快讯。">
+  <div class="editorial-wrap editorial-directory">
+    <header class="editorial-page-heading">
+      <h1>文章</h1>
+      <p>随笔、技术笔记、长篇连载与市场快讯。</p>
+    </header>
+    <section class="editorial-directory-section" aria-labelledby="columns-title">
+      <SectionHeading title="文章栏目" id="columns-title" />
+      <ul class="editorial-tiles">
+        {articleSections.map(({ label, href, description }) => (
+          <li><a href={href}><h3>{label}</h3><p>{description}</p></a></li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</BaseLayout>
