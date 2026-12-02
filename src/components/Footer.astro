@@ -1,6 +1,16 @@
-<footer class="site-footer">
-  <div class="footer-inner">
-    <p>☀️ 九日 · 用创意和代码探索世界</p>
-    <p class="footer-meta">Built with Astro · 2026</p>
+---
+import SiteBrand from "./SiteBrand.astro";
+---
+
+<footer class="site-footer editorial-footer" id="contact">
+  <div class="editorial-wrap editorial-footer-inner">
+    <div>
+      <SiteBrand class="footer-brand" />
+      <p>前端工程师，写作者。</p>
+    </div>
+    <nav aria-label="页脚链接">
+      <a href="https://github.com/mxppxm" target="_blank" rel="noopener">GitHub</a>
+      <button type="button" data-contact-open>联系与订阅</button>
+    </nav>
   </div>
 </footer>

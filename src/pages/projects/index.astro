@@ -1,0 +1,44 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SectionHeading from "../../components/SectionHeading.astro";
+import Ai100Card from "../../components/Ai100Card.astro";
+import { AI_PRODUCT_TOTAL, liveProducts } from "../../data/ai-products";
+
+const experiments = [
+  { title: "AI 玩法清单", description: "按 25 个分类浏览 1000 种 AI 用法，支持搜索、勾选与导出。", href: "/ai-1000/" },
+  { title: "AI 修图提示词图鉴", description: "65 条修图提示词，拖动查看调色、转画和照片修复的前后对比。", href: "/prompt-gallery/" },
+  { title: "世界之窗", description: "用别人的窗景看看世界各地的日常。", href: "/#world-window" },
+];
+---
+
+<BaseLayout title="项目" description="九日做的网页工具、创意实验和开源项目。">
+  <div class="editorial-wrap editorial-directory">
+    <header class="editorial-page-heading">
+      <h1>项目</h1>
+      <p>我做的网页工具、创意实验和开源项目。</p>
+    </header>
+    <section class="editorial-directory-section">
+      <SectionHeading title="100 个 AI 产品计划" link={{ href: "/ai-products/", label: "查看计划" }} />
+      <p class="editorial-lead">已上线 {liveProducts.length} / {AI_PRODUCT_TOTAL} 个。</p>
+      <div class="ai100-grid">
+        {liveProducts.map((product) => <Ai100Card product={product} />)}
+      </div>
+    </section>
+    <section class="editorial-directory-section">
+      <SectionHeading title="其他作品" />
+      <ul class="editorial-tiles">
+        {experiments.map(({ title, description, href }) => (
+          <li><a href={href}><h3>{title}</h3><p>{description}</p></a></li>
+        ))}
+      </ul>
+    </section>
+    <section class="editorial-directory-section" aria-labelledby="open-source-title">
+      <SectionHeading title="开源项目" id="open-source-title">
+        <a href="https://github.com/mxppxm?tab=repositories" target="_blank" rel="noopener">查看 GitHub 仓库</a>
+      </SectionHeading>
+      <div class="projects-grid" id="projects-grid" aria-live="polite"></div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script is:inline src="/js/github-projects.js" defer></script>

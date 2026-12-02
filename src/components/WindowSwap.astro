@@ -1,203 +1,103 @@
----
-export interface Props {}
----
-<div class="windowswap-hero" id="ws-hero">
-  <div class="ws-video-wrapper">
-    <iframe
-      id="ws-player"
-      src="about:blank"
-      allow="autoplay; fullscreen"
-      allowfullscreen
-      class="ws-iframe"
-    ></iframe>
-  </div>
-
-  <div class="ws-fallback-bg"></div>
-
-  <slot />
-
-  <div class="ws-immersive-hint" id="ws-immersive-hint">
-    <svg id="ws-hint-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/>
-    </svg>
-    <span id="ws-hint-text">视频就绪后点击任意位置沉浸观看</span>
+<div class="windowswap-frame" id="world-window">
+  <div class="windowswap-hero" id="ws-hero">
+    <img class="ws-poster" src="/images/site/dawn.jpg" width="1440" height="960" alt="" fetchpriority="high" />
+    <div class="ws-video-wrapper">
+      <iframe
+        id="ws-player"
+        src="about:blank"
+        title="世界之窗视频"
+        allow="autoplay; fullscreen"
+        allowfullscreen
+        tabindex="-1"
+        class="ws-iframe"
+      ></iframe>
+    </div>
+    <div class="ws-caption">
+      <span>世界之窗</span>
+      <button type="button" id="ws-view" hidden>沉浸观看</button>
+    </div>
   </div>
 </div>
 
 <style is:global>
-  .windowswap-hero {
+  .windowswap-frame {
     position: relative;
-    width: 100%;
-    height: 100vh;
-    height: 100dvh;
-    overflow: hidden;
-    margin: 0;
-    -webkit-tap-highlight-color: transparent;
-    -webkit-user-select: none;
-    user-select: none;
-  }
-  .windowswap-hero.can-immersive {
-    cursor: pointer;
+    min-width: 0;
+    aspect-ratio: 1.52;
   }
 
-  .ws-video-wrapper {
+  .windowswap-hero {
     position: absolute;
     inset: 0;
-    z-index: 1;
-    opacity: 0;
-    transition: opacity 0.8s ease;
+    overflow: hidden;
+    border-radius: 3px;
+    background: #254032;
+    container-type: size;
   }
-  /* 阶段1：视频开始播放 → 显示画面（文字保持深色，不变） */
-  .windowswap-hero.video-loaded .ws-video-wrapper {
-    opacity: 1;
+
+  .windowswap-hero.immersive {
+    position: fixed;
+    z-index: 101;
+    border-radius: 0;
   }
+
+  .windowswap-hero:fullscreen {
+    width: 100%;
+    height: 100%;
+  }
+
+  .windowswap-hero.can-immersive { cursor: pointer; }
+
+  .ws-poster, .ws-video-wrapper {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ws-poster { display: block; object-fit: cover; }
+  .ws-video-wrapper { opacity: 0; transition: opacity .8s ease; pointer-events: none; }
+  .windowswap-hero.video-loaded .ws-video-wrapper { opacity: 1; }
 
   .ws-iframe {
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 177.78vh;
-    height: 56.25vw;
-    min-width: 100vw;
-    min-height: 100vh;
+    width: max(100cqw, 177.78cqh);
+    height: max(100cqh, 56.25cqw);
     transform: translate(-50%, -50%);
-    border: none;
+    border: 0;
   }
 
-  /* 页面原色兜底 — 永远在底下，视频渐入后自然覆盖 */
-  .ws-fallback-bg {
+  .ws-caption {
     position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background:
-      radial-gradient(ellipse 70% 45% at 75% 20%, rgba(7,193,96,0.06) 0%, transparent 55%),
-      linear-gradient(180deg, var(--surface, #fcfaf7) 0%, var(--bg, #f7f5f0) 100%);
-  }
-
-  /* 阶段2：视频确认可见后，文字切换为白色 */
-  .windowswap-hero.video-visible .hero-float .hero-text,
-  .windowswap-hero.video-visible .hero-float .hero-title,
-  .windowswap-hero.video-visible .hero-float .hero-sub {
-    color: rgba(255,255,255,0.9);
-  }
-  .windowswap-hero.video-visible .hero-float .hero-title em {
-    color: var(--accent, #07c160);
-  }
-  .windowswap-hero.video-visible .hero-float .hero-badge {
-    color: #fff;
-    background: rgba(255,255,255,0.1);
-    border-color: rgba(255,255,255,0.16);
-    backdrop-filter: blur(8px);
-    transition: color 0.5s ease, background 0.5s ease, border-color 0.5s ease;
-  }
-  .windowswap-hero.video-visible .hero-float .hero-badge-dot {
-    background: var(--accent, #07c160);
-  }
-  .windowswap-hero.video-visible .hero-float .hero-sub {
-    text-shadow: 0 1px 4px rgba(0,0,0,0.5);
-  }
-  .windowswap-hero.video-visible .hero-float .hero-glyph {
-    color: rgba(255,255,255,0.04);
-    transition: color 0.5s ease;
-  }
-
-  /* 按钮反色 — 阶段2 */
-  .windowswap-hero.video-visible .hero-float .ws-btn {
-    background: rgba(255,255,255,0.08);
-    color: #fff;
-    border-color: rgba(255,255,255,0.22);
-    backdrop-filter: blur(8px);
-    transition: background 0.5s ease, color 0.5s ease, border-color 0.5s ease;
-  }
-  .windowswap-hero.video-visible .hero-float .ws-btn:hover {
-    background: rgba(255,255,255,0.16);
-    border-color: rgba(255,255,255,0.45);
-    color: #fff;
-  }
-
-  .windowswap-hero:not(.video-visible) .hero-float .hero-glyph {
-    animation: glyphBounce 2.5s ease-in-out infinite;
-  }
-
-  .windowswap-hero .hero-float .hero-glyph {
-    transition: color 0.5s ease 0.6s, transform 0.5s ease-out;
-  }
-
-  @keyframes glyphBounce {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-16px); }
-  }
-
-  .windowswap-hero .hero-float .hero-text {
-    transition: transform 0.7s ease, color 0.5s ease;
-  }
-  .windowswap-hero .hero-float .hero-visual {
-    transition: transform 0.7s ease;
-  }
-
-  /* ====== 三级沉浸模式 ====== */
-
-  /* 第二级：铺满屏幕 — 文字飞出 */
-  .windowswap-hero.immersive .hero-text {
-    transform: translateX(-120vw) !important;
-    pointer-events: none !important;
-  }
-  .windowswap-hero.immersive .hero-visual {
-    transform: translateX(120vw) !important;
-  }
-  .windowswap-hero.immersive .ws-immersive-hint {
-    opacity: 1 !important;
-    animation: wsHintPulse 2s ease-in-out infinite;
-    pointer-events: none;
-  }
-
-  /* 第三级：浏览器全屏 */
-  .windowswap-hero.fullscreen-mode .ws-immersive-hint {
-    opacity: 0 !important;
-    pointer-events: none !important;
-  }
-  .windowswap-hero:fullscreen {
-    background: #000;
-  }
-  .windowswap-hero:fullscreen .ws-video-wrapper {
-    /* 全屏时视频铺满整个屏幕 */
-    inset: 0;
-  }
-
-  /* Hint */
-  .ws-immersive-hint {
-    position: absolute;
-    bottom: 24px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 3;
+    inset: auto 0 0;
     display: flex;
     align-items: center;
-    gap: 8px;
-    color: rgba(255,255,255,0.4);
-    font-size: 12px;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.5s ease;
-  }
-  .windowswap-hero.video-visible .ws-immersive-hint {
-    opacity: 1;
-    animation: wsHintPulse 3s ease-in-out infinite;
-  }
-  @keyframes wsHintPulse {
-    0%, 100% { opacity: 0.35; }
-    50% { opacity: 0.7; }
+    justify-content: space-between;
+    gap: 12px;
+    padding: 25px clamp(13px, 2vw, 24px) 13px;
+    background: linear-gradient(transparent, rgb(12 24 17 / 82%));
+    color: #fff;
+    font-size: 14px;
+    line-height: 1.4;
   }
 
-  @media (max-width: 768px) {
-    .hero-float {
-      padding: 70px 20px 40px;
-      align-items: flex-end;
-      grid-template-columns: 1fr;
-      gap: 0;
-    }
-    .hero-float .hero-visual { display: none; }
+  .ws-caption span { font-weight: 650; }
+
+  .ws-caption button {
+    padding: 7px 10px;
+    border: 1px solid rgb(255 255 255 / 64%);
+    border-radius: 4px;
+    background: #213b2d;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+  }
+  .editorial-site .ws-caption button:focus-visible { outline-color: #fff; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ws-video-wrapper { transition: none; }
   }
 </style>
 
@@ -210,7 +110,7 @@ export interface Props {}
   const hero = document.getElementById('ws-hero')!;
   const iframe = document.getElementById('ws-player') as HTMLIFrameElement;
   const header = document.querySelector('.site-header') as HTMLElement;
-  const hintText = document.getElementById('ws-hint-text')!;
+  const viewButton = document.getElementById('ws-view') as HTMLButtonElement;
 
   // 三级状态机: 'default' | 'immersive' | 'fullscreen'
   let mode: 'default' | 'immersive' | 'fullscreen' = 'default';
@@ -247,29 +147,17 @@ export interface Props {}
     isVideoVisible = true;
     hero.classList.add('video-visible', 'can-immersive');
     // 检测全屏能力
-    supportsFullscreen = !!(document.fullscreenEnabled || (document as any).webkitFullscreenEnabled);
+    supportsFullscreen = document.fullscreenEnabled && typeof hero.requestFullscreen === 'function';
+    viewButton.hidden = false;
     updateHint();
   }
 
   // ====== 三级状态切换 ======
 
   function updateHint() {
-    if (mode === 'default' && isVideoVisible) {
-      hintText.textContent = '点击任意位置沉浸观看';
-      hero.style.cursor = 'pointer';
-    } else if (mode === 'immersive') {
-      if (supportsFullscreen) {
-        hintText.textContent = '再次点击进入全屏 | Esc 退出';
-      } else {
-        hintText.textContent = '点击任意位置退出 | Esc 退出';
-      }
-      hero.style.cursor = 'pointer';
-    } else if (mode === 'fullscreen') {
-      hintText.textContent = '点击退出全屏';
-      hero.style.cursor = 'pointer';
-    } else {
-      hero.style.cursor = '';
-    }
+    if (mode === 'immersive') viewButton.textContent = supportsFullscreen ? '进入全屏' : '退出沉浸';
+    else if (mode === 'fullscreen') viewButton.textContent = '退出全屏';
+    else viewButton.textContent = '沉浸观看';
   }
 
   // 第二级：铺满屏幕
@@ -278,7 +166,6 @@ export interface Props {}
     mode = 'immersive';
     hero.classList.add('immersive');
     header?.classList.add('header-hidden');
-    iframe.style.pointerEvents = 'none';
     updateHint();
   }
 
@@ -287,7 +174,6 @@ export interface Props {}
     mode = 'default';
     hero.classList.remove('immersive');
     header?.classList.remove('header-hidden');
-    iframe.style.pointerEvents = '';
     updateHint();
   }
 
@@ -311,14 +197,13 @@ export interface Props {}
     mode = 'default';
     hero.classList.remove('immersive', 'fullscreen-mode');
     header?.classList.remove('header-hidden');
-    iframe.style.pointerEvents = '';
     updateHint();
   }
 
   // ====== 点击：逐级深入 ======
   hero.addEventListener('click', (e) => {
     const target = e.target as HTMLElement;
-    if (target.closest('a') || target.closest('button')) return;
+    if (target.closest('a')) return;
 
     if (mode === 'default') enterImmersive();
     else if (mode === 'immersive') {
@@ -364,31 +249,18 @@ export interface Props {}
 
   // ====== 视频加载 ======
   iframe.addEventListener('load', () => {
+    if (!iframe.src.startsWith('https://player.vimeo.com/video/')) return;
+    function revealPlayingVideo(seconds: number) {
+      if (!(seconds > 0) || isVideoLoaded) return;
+      markVideoLoaded();
+      setTimeout(markVideoVisible, 900);
+    }
+
     try {
       const player = new (window as any).Vimeo.Player(iframe);
-      player.on('playing', async () => {
-        markVideoLoaded();
-        await new Promise(r => setTimeout(r, 600));
-        try {
-          const t = await player.getCurrentTime();
-          if (t > 0) {
-            await new Promise(r => setTimeout(r, 300));
-            markVideoVisible();
-            return;
-          }
-        } catch {}
-        setTimeout(() => { if (!isVideoVisible) markVideoVisible(); }, 1200);
-      });
-      setTimeout(() => {
-        markVideoLoaded();
-        setTimeout(() => { if (!isVideoVisible) markVideoVisible(); }, 900);
-      }, 5000);
-    } catch {
-      setTimeout(() => {
-        markVideoLoaded();
-        setTimeout(() => { if (!isVideoVisible) markVideoVisible(); }, 900);
-      }, 4000);
-    }
+      player.on('timeupdate', ({ seconds }: { seconds: number }) => revealPlayingVideo(seconds));
+      player.getCurrentTime().then(revealPlayingVideo).catch(() => {});
+    } catch { /* Keep the original fallback when the Vimeo SDK is unavailable. */ }
   });
 
   (async () => {

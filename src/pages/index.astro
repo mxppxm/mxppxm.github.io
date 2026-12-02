@@ -1,384 +1,112 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import BookmarkWall from "../components/BookmarkWall.astro";
-import WindowSwap from "../components/WindowSwap.astro";
+import SectionHeading from "../components/SectionHeading.astro";
 import Ai100Card from "../components/Ai100Card.astro";
-import {
-  AI_PRODUCT_TOTAL,
-  liveProducts,
-  liveCount,
-  nextSlot,
-} from "../data/ai-products";
+import BookmarkWall from "../components/BookmarkWall.astro";
+import TravelNotes from "../components/TravelNotes.astro";
+import WindowSwap from "../components/WindowSwap.astro";
+import { AI_PRODUCT_TOTAL, liveProducts } from "../data/ai-products";
 import { explainerVideos } from "../data/explainer-videos";
+import { articleSections } from "../data/site-navigation";
+import { articleReplacements, articleSlug, collectArticleArchive } from "../lib/article-archive";
 
-// ── 知识视频（首页模块）：展示最新 3 期，点卡片进 /videos/#slug 播放 ──
-const HOMEPAGE_VIDEO_COUNT = 3;
-const homepageVideos = explainerVideos.slice(0, HOMEPAGE_VIDEO_COUNT);
-const fmtDur = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-
-const allArticles = (await getCollection("articles"))
-  .filter((a) => !a.data.draft)
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
-
-// 首页文章列表（2026-10-20 用户要求简化）：
-//   1) 只留最新的 5 篇，不再按系列铺开
-//   2) 连载类整体下掉：小说（槐树下）不再出现在首页列表里
-// 2026-10-21：漫画（含小狸花）已全站删除，相关下架规则一并移除。
-const HOMEPAGE_ARTICLE_COUNT = 5;
-const HIDDEN_FROM_HOMEPAGE = ["novel"];
-const isOffHomepage = (a) => HIDDEN_FROM_HOMEPAGE.some((p) => a.id.includes(p));
-const latestArticles = allArticles
-  .filter((a) => !isOffHomepage(a))
-  .slice(0, HOMEPAGE_ARTICLE_COUNT);
-
-// ── 九日的 100 个 AI 产品（首页模块）──
-// 2026-10-26 用户要求：首页「有多少个就放多少个」——已上线的全部展示，不再固定 3 张。
-// 只保留一个下限：不足 3 张时用「虚位以待」占位补齐，让人看出这是"还在填"的清单。
-const HOMEPAGE_MIN_SLOTS = 3;
-const HOMEPAGE_SLOTS = Math.max(HOMEPAGE_MIN_SLOTS, liveProducts.length);
-const homepageProducts = liveProducts.slice(0, HOMEPAGE_SLOTS);
-const homepageSoonNos: number[] = [];
-for (
-  let n = nextSlot;
-  n < nextSlot + (HOMEPAGE_SLOTS - homepageProducts.length) && n <= AI_PRODUCT_TOTAL;
-  n++
-) {
-  homepageSoonNos.push(n);
-}
-const ai100Percent = Math.round((liveCount / AI_PRODUCT_TOTAL) * 100);
+const articles = await getCollection("articles");
+const archive = collectArticleArchive(articles);
+const recent = articles
+  .filter((article) => {
+    const slug = articleSlug(article);
+    return !article.data.draft && !article.data.tags.some((tag) => tag.includes("小说")) &&
+      !archive.has(slug) && !articleReplacements.has(slug);
+  })
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 5);
+const videos = explainerVideos.slice(0, 3);
 ---
 
-<BaseLayout
-  title="九日 — 前端工程师 · 创意工作者"
-  description="九日的个人博客，分享前端技术、创意项目与深度思考。用创意和代码探索世界。"
->
-
-  <!-- ====== HERO — 世界之窗视频背景 + 浮动内容 ====== -->
-  <WindowSwap>
-    <div class="hero-float">
-      <div class="hero-text">
-        <h1 class="hero-title">
-          用创意和代码<br/><em>探索世界</em>
-        </h1>
-        <p class="hero-sub">
-          前端工程师 · 创意工作者。在技术与艺术的交界处游走，把脑洞变成看得见摸得着的交互体验。
-        </p>
-        <div class="hero-links">
-          <a href="#live-projects" class="btn btn-outline ws-btn">我的项目</a>
-          <a href="#blog" class="btn btn-outline ws-btn">阅读文章</a>
-          <a href="/videos/" class="btn btn-outline ws-btn">知识视频</a>
-          <a href="https://github.com/mxppxm" target="_blank" rel="noopener" class="btn btn-outline ws-btn">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-            GitHub
-          </a>
-        </div>
-      </div>
-      <div class="hero-visual" aria-hidden="true">
-        <span class="hero-glyph">九</span>
+<BaseLayout title="个人博客" description="九日的个人博客。写技术与生活，也做些能打开就用的工具。">
+  <section class="editorial-wrap home-intro" aria-labelledby="home-title">
+    <div class="home-intro-copy">
+      <h1 id="home-title">九日的<br />个人博客</h1>
+      <p>前端工程师，写技术和生活，也做些趁手的工具。</p>
+      <div class="home-actions">
+        <a class="editorial-button editorial-button-primary" href="/articles/">浏览文章</a>
+        <a class="editorial-button" href="/projects/">查看项目</a>
       </div>
     </div>
-  </WindowSwap>
-
-  <!-- ====== AI 100 —「九日的 100 个 AI 产品」（首页第一个内容区块） ====== -->
-  <section id="ai-products" class="section">
-    <div class="section-inner">
-      <h2 class="section-title">九日的 100 个 AI 产品</h2>
-
-      <div class="ai100-progress-wrap">
-        <div class="ai100-progress-meta">
-          <span class="ai100-progress-count">
-            <em>{liveCount}</em>/ {AI_PRODUCT_TOTAL} 已上线
-          </span>
-          <span class="ai100-progress-note">
-            完成度 {ai100Percent}% · 还剩 {AI_PRODUCT_TOTAL - liveCount} 个空位
-          </span>
-        </div>
-        <div class="ai100-progress">
-          <div class="ai100-progress-fill" style={`width:${ai100Percent}%`}></div>
-        </div>
-      </div>
-
-      <div class="ai100-grid">
-        {homepageProducts.map((p) => <Ai100Card product={p} />)}
-        {homepageSoonNos.map((no) => <Ai100Card soonNo={no} />)}
-      </div>
-
-      <div class="ai100-foot">
-        <span class="ai100-foot-note">
-          已收录 {liveCount} 个，还有 {AI_PRODUCT_TOTAL - liveCount} 个在路上。
-        </span>
-        <a href="/ai-products/" class="btn btn-outline">
-          查看全部 {AI_PRODUCT_TOTAL} 个
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
-      </div>
-    </div>
+    <WindowSwap />
   </section>
 
-  <!-- ====== 知识视频（数据源 src/data/explainer-videos.ts） ====== -->
-  <section id="videos" class="section section-accent">
-    <div class="section-inner">
-      <h2 class="section-title">知识视频</h2>
-      <div class="hv-grid">
-        {homepageVideos.map((v) => (
-          <a href={`/videos/#${v.slug}`} class="hv-card">
-            <div class="hv-thumb">
-              <img src={v.poster} alt={v.title} loading="lazy" width="640" height="360" />
-              <span class="hv-play" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-              </span>
-              <span class="hv-dur">{fmtDur(v.duration)}</span>
-            </div>
-            <div class="hv-body">
-              <div class="hv-meta">第 {v.episode} 期 · {v.kind}</div>
-              <h3>{v.title}</h3>
-              <p>{v.desc}</p>
-            </div>
-          </a>
-        ))}
-      </div>
-      <div class="ai100-foot" style="justify-content:flex-end">
-        <a href="/videos/" class="btn btn-outline">
-          查看全部 {explainerVideos.length} 期
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <style>
-    .hv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-    .hv-card {
-      display: block; background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius-lg); overflow: hidden; text-decoration: none; color: inherit;
-      transition: transform 0.2s var(--ease-out), box-shadow 0.2s;
-    }
-    .hv-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
-    .hv-thumb { position: relative; aspect-ratio: 16 / 9; background: var(--bg-warm); }
-    .hv-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .hv-play {
-      position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px;
-      border-radius: 50%; background: rgba(255, 255, 255, 0.92); color: var(--accent-dark);
-      display: flex; align-items: center; justify-content: center; padding-left: 3px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); transition: transform 0.2s var(--ease-out);
-    }
-    .hv-card:hover .hv-play { transform: scale(1.08); }
-    .hv-dur {
-      position: absolute; right: 8px; bottom: 8px; padding: 2px 8px; border-radius: 6px;
-      font-size: 12px; color: #fff; background: rgba(0, 0, 0, 0.72); font-variant-numeric: tabular-nums;
-    }
-    .hv-body { padding: 14px 16px 18px; }
-    .hv-meta { font-size: 12px; color: var(--accent-dark); font-weight: 600; }
-    .hv-body h3 { font-size: 16px; line-height: 1.45; margin: 6px 0; color: var(--text); }
-    .hv-body p {
-      font-size: 13.5px; line-height: 1.7; color: var(--text-secondary); margin: 0;
-      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
-    }
-    @media (max-width: 900px) { .hv-grid { grid-template-columns: 1fr; } }
-  </style>
-
-  <!-- ====== BLOG ====== -->
-  <section id="blog" class="section section-dark">
-    <div class="section-inner">
-      <div class="section-label">Writing</div>
-      <h2 class="section-title">最近文章</h2>
-      <ul class="post-list">
-        {latestArticles.map((article) => {
-          const slug = article.id.replace(/\.md$/, "");
-          const url = `/articles/${slug}/`;
-          const isNew = (Date.now() - article.data.date.getTime()) < 3 * 24 * 60 * 60 * 1000;
+  <div class="editorial-wrap home-reading">
+    <section id="blog">
+      <SectionHeading title="最近文章" link={{ href: "/articles/", label: "浏览栏目" }} />
+      <ol class="home-articles">
+        {recent.map((article) => {
+          const date = article.data.date.toISOString().slice(0, 10);
           return (
-            <li class="post-card" onclick={`location.href='${url}'`}>
-              <div class="post-card-date">
-                {article.data.date.toLocaleDateString("zh-CN", { month: "short", day: "numeric" })}
-              </div>
-              <div class="post-card-body">
-                {isNew && <span class="post-card-badge">NEW</span>}
-                <h2><a href={url}>{article.data.title}</a></h2>
-                <p>{article.data.description}</p>
-                <div class="post-tags">
-                  {article.data.tags.map((tag) => <span class="post-tag">{tag}</span>)}
+            <li>
+              <a href={`/articles/${articleSlug(article)}/`}>
+                <time datetime={date}>{date.slice(5).replace("-", " / ")}</time>
+                <div>
+                  <h3>{article.data.title}</h3>
+                  <p>{article.data.description}</p>
                 </div>
-              </div>
+              </a>
             </li>
           );
         })}
+      </ol>
+    </section>
+
+    <aside class="home-directory" aria-labelledby="home-columns">
+      <h2 id="home-columns">栏目</h2>
+      <ul>
+        {articleSections.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}
       </ul>
-      <p class="writing-more">更多文章正在路上……</p>
-    </div>
-  </section>
+    </aside>
+  </div>
 
-  <!-- ====== TRAVEL GUIDES ====== -->
-  <section id="travel" class="section">
-    <div class="section-inner">
-      <h2 class="section-title">旅行攻略</h2>
-      <div class="live-projects-grid">
-
-        <a href="/travel/datong/" class="live-project-card">
-          <div class="live-project-icon">
-            <span style="font-size:28px;line-height:1">🏯</span>
-          </div>
-          <div class="live-project-body">
-            <h3>大同 · 国庆三天两晚攻略</h3>
-            <p>北京出发 1 小时 38 分直达。云冈石窟 + 悬空寺 + 古城经典三日，含抢票节奏、浑源交通管制、逐日时间轴、天气穿衣与预算。</p>
-            <div class="live-project-tags">
-              <span>高铁</span><span>北京出发</span><span>古建石窟</span><span>2026</span>
+  <section class="editorial-band" id="videos">
+    <div class="editorial-wrap">
+      <SectionHeading title="知识视频" link={{ href: "/videos/", label: `查看全部 ${explainerVideos.length} 期` }} />
+      <div class="home-media">
+        {videos.map((video) => (
+          <a href={`/videos/#${video.slug}`}>
+            <div class="home-media-image">
+              <img src={video.poster} alt="" width="640" height="360" loading="lazy" />
+              <span>第 {video.episode} 期</span>
             </div>
-          </div>
-          <span class="live-project-arrow">→</span>
-        </a>
-
-        <a href="/travel/georgia/" class="live-project-card">
-          <div class="live-project-icon">
-            <span style="font-size:28px;line-height:1">🇬🇪</span>
-          </div>
-          <div class="live-project-body">
-            <h3>格鲁吉亚 · 中秋国庆完全攻略</h3>
-            <p>免签 30 天、10 月金秋、卡兹别克雪山与红酒之乡。7 / 9 / 13 天三套行程，含单人旅行安全专项、预算表与行前 Checklist。</p>
-            <div class="live-project-tags">
-              <span>免签</span><span>北京出发</span><span>单人安全</span><span>2026</span>
-            </div>
-          </div>
-          <span class="live-project-arrow">→</span>
-        </a>
-
-        <a href="/travel/almaty/" class="live-project-card">
-          <div class="live-project-icon">
-            <span style="font-size:28px;line-height:1">🇰🇿</span>
-          </div>
-          <div class="live-project-body">
-            <h3>阿拉木图 · 中秋国庆完全攻略</h3>
-            <p>免签 30 天、北京直飞仅 5 小时 40 分。雪山、恰伦峡谷与两湖一峡，7 / 10 / 13 天三套行程，含单人旅行安全专项与预算表。</p>
-            <div class="live-project-tags">
-              <span>免签</span><span>直飞</span><span>雪山徒步</span><span>2026</span>
-            </div>
-          </div>
-          <span class="live-project-arrow">→</span>
-        </a>
-
+            <h3>{video.title}</h3>
+            <p>{video.desc}</p>
+          </a>
+        ))}
       </div>
     </div>
   </section>
 
-  <!-- ====== LIVE PROJECTS ====== -->
-  <section id="live-projects" class="section section-accent">
-    <div class="section-inner">
-      <h2 class="section-title">在线项目</h2>
-      <div class="live-projects-grid">
-
-        <a href="https://skin.ziqianyijia.cn/" target="_blank" rel="noopener" class="live-project-card">
-          <div class="live-project-icon">
-            <img src="/logo.png" alt="皮肤检测器" width="36" height="36" style="border-radius:8px;" />
-          </div>
-          <div class="live-project-body">
-            <h3>皮肤检测器</h3>
-            <p>AI 驱动的皮肤分析工具 — 拍照上传，获取多维度的肤质评分与个性化护肤建议。React + TypeScript + Tailwind，多模型支持。</p>
-            <div class="live-project-tags">
-              <span>React</span><span>TypeScript</span><span>AI</span><span>Netlify</span>
-            </div>
-          </div>
-          <span class="live-project-arrow">→</span>
-        </a>
-
-        <a href="/ai-1000/" class="live-project-card">
-          <div class="live-project-icon">
-            <span style="font-size:28px;line-height:1">🎲</span>
-          </div>
-          <div class="live-project-body">
-            <h3>用 AI 能做的 1000 件事</h3>
-            <p>1000 条能立刻上手的 AI 玩法清单 — 25 个分类，可搜索、可勾选，纠结时点「抽一个我现在就干」，勾完一键导出成清单。</p>
-            <div class="live-project-tags">
-              <span>1000 条</span><span>Vanilla JS</span><span>工具</span>
-            </div>
-          </div>
-          <span class="live-project-arrow">→</span>
-        </a>
-
-        <a href="/prompt-gallery/" class="live-project-card">
-          <div class="live-project-icon">
-            <span style="font-size:28px;line-height:1">🖼️</span>
-          </div>
-          <div class="live-project-body">
-            <h3>AI 修图提示词图鉴</h3>
-            <p>65 条修图 / 调色 / 转画 / 老照片修复的提示词合集，每条都配真实模型出图，左右拖动即可对比前后效果，并标注了能不能直接抄。</p>
-            <div class="live-project-tags">
-              <span>65 条</span><span>前后对比</span><span>提示词</span>
-            </div>
-          </div>
-          <span class="live-project-arrow">→</span>
-        </a>
-
+  <section class="editorial-wrap home-projects" id="projects">
+    <div id="live-projects">
+      <SectionHeading title="我做的项目" id="ai-products" link={{ href: "/projects/", label: "查看全部项目" }} />
+      <p class="editorial-lead">100 个 AI 产品计划，已上线 {liveProducts.length} / {AI_PRODUCT_TOTAL} 个。</p>
+      <div class="ai100-grid">
+        {liveProducts.map((product) => <Ai100Card product={product} />)}
       </div>
     </div>
   </section>
 
-  <!-- ====== PROJECTS ====== -->
-  <section id="projects" class="section">
-    <div class="section-inner">
-      <h2 class="section-title">项目精选</h2>
-      <div id="projects-grid" class="projects-grid">
-        <div class="projects-loading">加载中...</div>
-      </div>
-      <div class="section-more">
-        <a href="https://github.com/mxppxm" target="_blank" rel="noopener" class="btn btn-outline">
-          查看全部项目
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
-      </div>
-    </div>
+  <section class="editorial-wrap home-travel" id="travel">
+    <SectionHeading title="旅行手记" link={{ href: "/travel/", label: "查看旅行手记" }} />
+    <TravelNotes />
   </section>
 
-  <!-- ====== BOOKMARK WALL ====== -->
   <BookmarkWall />
 
-  <!-- ====== ABOUT ====== -->
-  <section id="about" class="section section-dark">
-    <div class="section-inner">
-      <h2 class="section-title">关于我</h2>
-      <div class="about-grid">
-        <div class="about-text">
-          <p>
-            我是 <strong>九日</strong>，一名前端工程师，也是一个热爱折腾的创意工作者。
-          </p>
-          <p>
-            从 P2P 聊天到烟花特效，从提示词优化到习惯追踪——每个项目都是我和代码的一次碰撞实验。相信技术应该是好玩的、有温度的，最好的代码往往诞生于好奇心和一点点的强迫症。
-          </p>
-        </div>
-        <div class="about-stats">
-          <div class="stat">
-            <div class="stat-num">8+</div>
-            <div class="stat-label">开源项目</div>
-          </div>
-          <div class="stat">
-            <div class="stat-num">{allArticles.length}</div>
-            <div class="stat-label">篇文章</div>
-          </div>
-          <div class="stat">
-            <div class="stat-num">1</div>
-            <div class="stat-label">已部署项目</div>
-          </div>
-        </div>
-      </div>
+  <section class="editorial-wrap home-about" id="about">
+    <h2>关于九日</h2>
+    <p>一名前端工程师，也是个喜欢折腾的人。从 P2P 聊天、烟花特效，到提示词优化和习惯追踪，我把感兴趣的东西做成可以亲手试试的网页。</p>
+    <div class="home-actions">
+      <a class="editorial-button" href="https://github.com/mxppxm" target="_blank" rel="noopener">在 GitHub 找到我</a>
+      <a class="editorial-button" href="#world-window">世界之窗</a>
     </div>
   </section>
-
-  <!-- ====== CONTACT ====== -->
-  <section id="contact" class="section">
-    <div class="section-inner">
-      <h2 class="section-title-sm">找到我</h2>
-      <div class="contact-row">
-        <p style="font-size:15px;color:var(--text-secondary);margin-right:8px;">
-          有想法就聊聊，别客气——
-        </p>
-        <a href="https://github.com/mxppxm" target="_blank" rel="noopener" class="contact-link">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-          <span>mxppxm</span>
-        </a>
-      </div>
-    </div>
-  </section>
-
 </BaseLayout>
-
-<script is:inline src="/js/github-projects.js"></script>
