@@ -10,7 +10,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
         <span class="blog-search-glass" aria-hidden="true"></span>
       </button>
       <button id="blog-search-smart" class="blog-search-icon blog-search-smart" type="button" aria-label="智能匹配" title="智能匹配，首次下载约 50 MiB" aria-pressed="false" hidden>
-        <span aria-hidden="true">✧</span>
+        <span aria-hidden="true"></span>
       </button>
     </form>
     <p id="blog-search-status" class="blog-search-sr-only" role="status"></p>
@@ -37,37 +37,53 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
   .blog-search-form {
     display: flex;
     align-items: center;
-    gap: 2px;
-    padding: 2px 4px 2px 0;
-    border-bottom: 1px solid var(--border-strong);
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
   }
-  .blog-search-form:focus-within { border-color: var(--accent-dark); }
   .blog-search-form input {
     flex: 1;
     min-width: 0;
-    height: 48px;
-    padding: 0 6px;
+    height: 44px;
+    padding: 0 8px 0 12px;
     border: 0;
-    outline: 0;
+    appearance: none;
     color: var(--text);
     background: transparent;
     font: inherit;
     font-size: 1.06rem;
+    caret-color: var(--accent-dark);
   }
-  .blog-search-form input::placeholder { color: var(--text-secondary); opacity: .8; }
+  .blog-search-form input::placeholder { color: var(--text-muted); }
+  .blog-search-form input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius);
+    background:
+      linear-gradient(45deg, transparent 44%, var(--text-muted) 45% 55%, transparent 56%) center / 10px 10px,
+      linear-gradient(-45deg, transparent 44%, var(--text-muted) 45% 55%, transparent 56%) center / 10px 10px;
+    background-repeat: no-repeat;
+    cursor: pointer;
+  }
   .blog-search-icon {
     display: grid;
     place-items: center;
     width: 44px;
     height: 44px;
     flex: 0 0 auto;
-    border: 0;
-    border-radius: 6px;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
     background: transparent;
     color: var(--text-secondary);
     cursor: pointer;
   }
-  .blog-search-icon:hover { color: var(--accent-dark); background: var(--accent-light); }
+  .blog-search-icon:active {
+    color: var(--accent-dark);
+    background: var(--accent-light);
+  }
   .blog-search-glass {
     position: relative;
     width: 13px;
@@ -88,22 +104,31 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
     transform: rotate(45deg);
   }
   .blog-search-smart { font-family: inherit; font-size: 1.5rem; line-height: 1; }
+  .blog-search-smart span::before { content: "✧"; }
   .blog-search-smart[aria-pressed="true"] {
     color: var(--accent-dark);
+    border-color: var(--border-strong);
     background: var(--accent-light);
   }
-  .blog-search-smart[data-loading] span { opacity: .48; }
+  .blog-search-smart[aria-pressed="true"] span::before { content: "✦"; }
+  .blog-search-smart[data-loading] span { opacity: .55; }
   .blog-search-message { margin: 22px 0 0; color: var(--text-secondary); font-size: .9rem; }
   .blog-search-results { margin: 12px 0 0; padding: 0; list-style: none; }
-  .blog-search-result { padding: 15px 0; border-bottom: 1px solid var(--border-light); }
+  .blog-search-result {
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--border-light);
+    border-inline-start: 2px solid transparent;
+  }
   .blog-search-result a {
+    display: block;
+    border-radius: var(--radius-sm);
     color: var(--text);
     font-size: 1.03rem;
     font-weight: 650;
     text-decoration: none;
     overflow-wrap: anywhere;
   }
-  .blog-search-result a:hover { color: var(--accent-dark); text-decoration: underline; }
+  .blog-search-result:has(a:active) { background: var(--accent-light); }
   .blog-search-result p {
     margin: 3px 0 0;
     color: var(--text-secondary);
@@ -116,8 +141,12 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
     overflow: hidden;
   }
   .blog-search-result p:empty { display: none; }
-  .blog-search-result mark { background: var(--accent-light); color: var(--accent-dark); }
-  .blog-search-more { margin: 10px auto 0; }
+  .blog-search-result mark {
+    color: inherit;
+    background: linear-gradient(transparent 54%, #efe3bf 54% 94%, transparent 94%);
+    font-weight: 650;
+  }
+  .blog-search-more { margin: 10px auto 0; border-color: var(--border-light); }
   .blog-search-more span {
     width: 8px;
     height: 8px;
@@ -134,6 +163,45 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
     clip-path: inset(50%);
   }
   .blog-search [hidden] { display: none; }
-  .blog-search :is(a,button):focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
+  .blog-search ::selection { color: var(--text); background: var(--accent-light); }
+
+  @media (hover: hover) and (pointer: fine) {
+    .blog-search-form:hover { border-color: var(--text-muted); }
+    .blog-search-form input::-webkit-search-cancel-button:hover { background-color: var(--bg-warm); }
+    .blog-search-icon:not([aria-pressed="true"]):hover:not(:active) {
+      color: var(--accent-dark);
+      background: var(--bg-warm);
+    }
+    .blog-search-smart[aria-pressed="true"]:hover { border-color: var(--accent); }
+    .blog-search-result:has(a:hover:not(:active)) {
+      background: var(--surface);
+      border-inline-start-color: var(--border-strong);
+    }
+    .blog-search-result a:hover { color: var(--accent-dark); }
+  }
+
+  .blog-search-form:has(input:focus) {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-light);
+  }
+  .blog-search-form input[type="search"]:focus-visible { outline: none; }
+  .blog-search .blog-search-icon:focus-visible { outline-offset: 2px; }
+  .blog-search-form .blog-search-icon:focus-visible { outline-offset: 0; }
+  .blog-search-result:has(a:focus-visible) {
+    background: var(--surface);
+    border-inline-start-color: var(--accent);
+  }
+  .blog-search-result a:focus-visible { outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .blog-search-form { transition: border-color .15s ease, box-shadow .15s ease; }
+    .blog-search-icon, .blog-search-result { transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
+  }
+
+  @media (forced-colors: active) {
+    .blog-search-form:has(input:focus-visible) { outline: 2px solid Highlight; }
+    .blog-search-form input::-webkit-search-cancel-button { -webkit-appearance: auto; background: none; }
+  }
+
   @media (max-width: 600px) { .blog-search { padding: 88px 16px 54px; } }
 </style>
