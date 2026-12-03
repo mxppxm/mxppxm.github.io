@@ -1,0 +1,37 @@
+[
+  {
+    "episode": 3,
+    "offset": 229.4,
+    "title": "拒绝提醒后的反馈",
+    "text": "只开启主动服务开关会启动三个 Worker。用户拒绝提醒后，同类提醒不会因此立即降权。疲劳控制和冷却由独立的机会层处理。",
+    "source": "06-proactive"
+  },
+  {
+    "episode": 5,
+    "offset": 161.61,
+    "title": "SSE 断线重连",
+    "text": "现行 SSE 不读取 Last-Event-ID，也不回放旧连接的事件。重新请求会创建新的运行，帧序号从 1 开始。历史结果可通过消息或轨迹记录另行查询。",
+    "source": "18-sse"
+  },
+  {
+    "episode": 6,
+    "offset": 185.55,
+    "title": "SkillRouter 兜底",
+    "text": "兜底置信度为 0.3。已注册 general 时选用它，否则保留原能力名。由于低于 0.5，调度器不会派发这一步，并将它记为 STEP_FAILED。",
+    "source": "04-tools"
+  },
+  {
+    "episode": 10,
+    "offset": 233.59,
+    "title": "SSE 帧序号与回放",
+    "text": "片中的游标回放尚未接入。帧序号属于单条 HTTP 连接，与 Forum 帖子序号无关。现行 SSE 不读取 Last-Event-ID。重新请求会创建新的运行，旧的流式帧无法续传，轨迹记录可供事后查询。",
+    "source": "18-sse"
+  },
+  {
+    "episode": 11,
+    "offset": 102,
+    "title": "主动任务出队后崩溃",
+    "text": "进程在 BLPOP 取出任务后、mark_running 前崩溃时，任务已出队，库中记录仍是 PENDING。当前不会扫描、重新入队或标记为丢失。ReliableTaskQueue 尚未接入这条链路。",
+    "source": "20-rocketmq"
+  }
+]
