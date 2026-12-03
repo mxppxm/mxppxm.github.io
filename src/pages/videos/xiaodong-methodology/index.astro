@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import course from "../../../data/xiaodong-course.json";
+import corrections from "../../../data/xiaodong-course-corrections.json";
 
 const mediaBase = "https://pub-62a0367d331f458a973799ce72761c28.r2.dev/videos/explainers/xiaodong-methodology";
 const bookUrl = "https://www.daoyuly.cn/xiaodong-methodology/";
@@ -42,7 +43,18 @@ function timestamp(seconds: number) {
     </header>
 
     <div class="course-stage">
-      <section class="course-player" aria-label="课程播放器">
+      <section class="course-player" aria-label="课程播放器" data-course-player>
+        {corrections.map((item) => (
+          <aside class="course-correction" data-correction-for={"episode-" + item.episode} hidden={item.episode !== first.number}>
+            <h2>
+              <a href={mediaBase + "/" + String(item.episode).padStart(2, "0") + ".mp4#t=" + item.offset} data-seek={item.offset}>
+                {timestamp(item.offset)}
+              </a>
+              课程勘误 · {item.title}
+            </h2>
+            <p>{item.text} <a href={bookUrl + item.source + "/"} target="_blank" rel="noopener">原书修订 ↗</a></p>
+          </aside>
+        ))}
         <video
           controls
           playsinline
@@ -119,6 +131,8 @@ function timestamp(seconds: number) {
   const video = course?.querySelector<HTMLVideoElement>("[data-course-video]");
   const episodes = [...(course?.querySelectorAll<HTMLAnchorElement>("[data-course-episode]") ?? [])];
   const details = [...(course?.querySelectorAll<HTMLElement>("[data-lesson-detail]") ?? [])];
+  const notices = [...(course?.querySelectorAll<HTMLElement>("[data-correction-for]") ?? [])];
+  const player = course?.querySelector<HTMLElement>("[data-course-player]");
   const error = course?.querySelector<HTMLElement>("[data-course-error]");
   const rawVideo = course?.querySelector<HTMLAnchorElement>("[data-media-fallback]");
 
@@ -154,6 +168,7 @@ function timestamp(seconds: number) {
         else target.removeAttribute("aria-current");
       }
       for (const detail of details) detail.hidden = detail !== panel;
+      for (const notice of notices) notice.hidden = notice.dataset.correctionFor !== episode.dataset.courseEpisode;
       highlightChapter();
     };
 
@@ -172,7 +187,7 @@ function timestamp(seconds: number) {
         event.preventDefault();
         selectEpisode(episode);
         history.replaceState(null, "", "#" + episode.dataset.courseEpisode);
-        if (matchMedia("(max-width: 860px)").matches) video.scrollIntoView({ block: "start" });
+        if (matchMedia("(max-width: 860px)").matches) player?.scrollIntoView({ block: "start" });
         return;
       }
       const chapter = event.target.closest<HTMLAnchorElement>("[data-seek]");
@@ -249,6 +264,38 @@ function timestamp(seconds: number) {
     display: grid;
     gap: clamp(20px, 3vw, 34px);
     grid-template-columns: minmax(0, 1fr) minmax(260px, 318px);
+  }
+
+  .course-player {
+    scroll-margin-top: calc(var(--masthead-height) + 14px);
+  }
+
+  .course-correction {
+    background: #faf3e4;
+    border-inline-start: 3px solid #a77939;
+    border-radius: 6px;
+    color: #453928;
+    margin: 0 0 12px;
+    padding: 10px 13px;
+  }
+
+  .course-correction h2 {
+    font-size: 0.92rem;
+    font-weight: 650;
+    margin: 0 0 4px;
+  }
+
+  .course-correction p {
+    font-size: 0.85rem;
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  .course-correction a {
+    color: #694516;
+    margin-inline-end: 0.3em;
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
   }
 
   .course-player video {
