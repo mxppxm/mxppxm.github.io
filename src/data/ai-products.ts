@@ -139,6 +139,17 @@ export const aiProducts: AiProduct[] = [
     addedAt: "2026-12-01",
     status: "live",
   },
+  {
+    no: 7,
+    name: "掌心焰",
+    tagline: "把手伸到镜头前，张开手掌点一团火",
+    desc: "掌心朝向镜头，慢慢挪动手，火苗会跟着晃。握拳或捏合拇指和食指，就能把火熄灭。也可以选一段手机里的视频试试，画面只在本机处理。",
+    url: "/palm-fire/",
+    icon: "🔥",
+    tags: ["手势识别", "WebGL", "手机可玩"],
+    addedAt: "2026-12-16",
+    status: "beta",
+  },
 ];
 
 /** 已上线的产品，按编号升序 */
