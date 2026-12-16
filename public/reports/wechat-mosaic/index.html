@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="用五条聊天气泡对照字形与色块，检验文字推测的依据和局限。">
+<title>微信截图中的马赛克文字比对</title>
+<style>
+:root{--teal:#006e5c;--ink:#192924;--muted:#536862;--line:#d8e2de;--fade:#eef6f2}
+*{box-sizing:border-box}
+body{margin:0;background:white;color:var(--ink);font:16px/1.85 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+main{width:min(100% - 40px,760px);margin:0 auto;padding:54px 0 60px}
+header{border-top:3px solid var(--teal);padding-top:18px}
+.kicker{font-size:13px;color:var(--teal);letter-spacing:.08em}
+h1,h2,h3{line-height:1.45;letter-spacing:-.02em;text-wrap:balance}
+h1{margin:12px 0 18px;font-size:clamp(27px,5vw,38px)}
+h2{font-size:23px;margin:38px 0 12px;padding:18px 0 0;border-top:1px solid var(--line)}
+h2 span{color:var(--teal);font-size:16px;letter-spacing:.04em;margin-right:14px;font-weight:500;font-variant-numeric:tabular-nums}
+h3{font-size:18px;margin:0 0 3px}
+p{margin:9px 0;text-wrap:pretty}
+.lead{font-size:18px;line-height:1.8}
+.muted,small,footer{color:var(--muted);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.6;margin:20px 0;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:middle;padding:12px;border-bottom:1px solid var(--line)}
+th{font-size:14px;background:var(--fade);font-weight:500}
+.readings td:nth-child(2),.checked td:nth-child(2){color:var(--teal);font-weight:600}
+.readings td:first-child{color:var(--muted)}
+.readings :is(td,th):last-child{white-space:nowrap;text-align:right}
+.checked td:first-child,.checked td:nth-child(2){white-space:nowrap}
+ol{padding-left:1.45em;margin:14px 0}
+li{margin-bottom:10px;padding-left:.2em}
+li::marker{color:var(--teal);font-weight:600}
+.compare{margin:20px 0;border:1px solid var(--line);padding:18px 22px;border-radius:8px}
+.compare>input{position:absolute;opacity:0;width:1px;height:1px}
+.choices{display:flex;gap:4px;margin:0 0 20px;padding:0 0 10px;border-bottom:1px solid var(--line)}
+.choices label{flex:1;min-height:44px;display:grid;place-items:center;cursor:pointer;text-align:center;color:var(--muted);font-size:15px;border-radius:5px;line-height:1.4}
+.choices label:hover{background:var(--fade)}
+.example{display:none}
+#s0:checked~.choices label[for=s0]{background:var(--teal);color:white;font-weight:600}
+#s0:focus-visible~.choices label[for=s0]{outline:2px solid var(--teal);outline-offset:2px}
+#s0:checked~#example0{display:block}
+#s1:checked~.choices label[for=s1]{background:var(--teal);color:white;font-weight:600}
+#s1:focus-visible~.choices label[for=s1]{outline:2px solid var(--teal);outline-offset:2px}
+#s1:checked~#example1{display:block}
+#s2:checked~.choices label[for=s2]{background:var(--teal);color:white;font-weight:600}
+#s2:focus-visible~.choices label[for=s2]{outline:2px solid var(--teal);outline-offset:2px}
+#s2:checked~#example2{display:block}
+#s3:checked~.choices label[for=s3]{background:var(--teal);color:white;font-weight:600}
+#s3:focus-visible~.choices label[for=s3]{outline:2px solid var(--teal);outline-offset:2px}
+#s3:checked~#example3{display:block}
+#s4:checked~.choices label[for=s4]{background:var(--teal);color:white;font-weight:600}
+#s4:focus-visible~.choices label[for=s4]{outline:2px solid var(--teal);outline-offset:2px}
+#s4:checked~#example4{display:block}
+.example .muted{margin:0 0 16px}
+.grids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,3.5vw,32px);max-width:574px;margin:18px auto;text-align:center;font-variant-numeric:tabular-nums}
+.sample{display:grid;justify-items:center;gap:9px}
+.sample strong{font-weight:500;font-size:15px}
+.cells{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;max-width:153px}
+.cells span{aspect-ratio:1;display:grid;place-items:center;font-size:14px;line-height:1.2}
+.cells span.selected{outline:2px solid var(--teal);outline-offset:-2px;font-weight:700}
+.example p:last-child{font-size:15px;margin:14px 0 0}
+footer{margin-top:38px;border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:530px){
+main{width:calc(100% - 32px);padding-top:24px}
+.lead{font-size:16px}h2{font-size:20px;margin:28px 0 10px}
+th,td{padding:9px 5px;font-size:13px}
+.compare{padding:12px 9px}
+.choices label{font-size:13px}
+.grids{gap:7px}.sample strong{font-size:13px}.sample small,.cells span{font-size:12px}
+}
+@media print{
+body{font-size:11pt}main{width:100%;padding:0}.choices,.compare input{display:none}
+.compare{border:0;padding:0}.example{display:block;break-inside:avoid;margin:18px 0}
+.grids{max-width:400px}.cells{max-width:95px}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="kicker">图像分析　/　微信聊天截图</div>
+<h1>微信截图中的马赛克文字比对</h1>
+<p class="lead">第二条消息里有个字，单看色块，最像「佥」。再把「去」和「佥」分别放入「明天＿和他说」，按整句计算，「去」的误差更小。</p>
+<p>这次比对涉及五条消息，共 33 个字。初筛时有 20 个字与最终推测一致。结合语境拟出五句话、校准排版后，再逐字替换，33 个位置的原候选都排第一。没有未打码的原文，无法据此计算识别准确率。</p>
+</header>
+<h2><span>01</span>五条消息的候选读法</h2>
+<p>下面两列文字分别保留了逐字筛选和整句比对的结果。右栏统计两种读法中相同位置出现相同字的次数。</p>
+<table class="readings"><thead><tr><th scope="col">逐字初筛</th><th scope="col">整句推测</th><th scope="col">一致字数</th></tr></thead>
+<tbody>
+<tr><td>确实啊</td><td>确实啊</td><td>3 / 3</td></tr>
+<tr><td>阂天佥和他说</td><td>明天去和他说</td><td>4 / 6</td></tr>
+<tr><td>忿不了鼻揞诉组</td><td>过不了就投诉他</td><td>3 / 7</td></tr>
+<tr><td>然后让类盯痨考佣下的</td><td>然后让他盯着考剩下的</td><td>7 / 10</td></tr>
+<tr><td>例也觅会跺狻了</td><td>他也太会赚钱了</td><td>3 / 7</td></tr>
+</tbody></table>
+<p>「过不了就投诉他」的首字和「然后让他盯着考剩下的」里的「考」仍有疑问。第三句只有两排较深的色块。第四句中，「考」和「对」的模拟结果接近，前一句的「过不了」也影响了对「考」的判断。</p>
+<h2><span>02</span>同一位置的色块对照</h2>
+<p>选择一条消息，对照实测值和两种写法。格内数字表示暗度，数值越大，颜色越深。绿色方框标出两种模拟差异最大的位置。下方的误差按整句计算，越小表示越接近截图。</p>
+<div class="compare" role="group" aria-label="选择对照消息">
+<input type="radio" id="s0" name="sentence" aria-label="第1句">
+<input type="radio" id="s1" name="sentence" aria-label="第2句" checked>
+<input type="radio" id="s2" name="sentence" aria-label="第3句">
+<input type="radio" id="s3" name="sentence" aria-label="第4句">
+<input type="radio" id="s4" name="sentence" aria-label="第5句">
+<div class="choices"><label for="s0">第1句</label><label for="s1">第2句</label><label for="s2">第3句</label><label for="s3">第4句</label><label for="s4">第5句</label></div>
+<section class="example" id="example0" aria-label="第 1 句"><h3>第 1 句 · 确实啊</h3><p class="muted">第 3 字附近，采样网格第 6 至 8 列</p>
+<div class="grids">
+<div class="sample"><strong>截图采样</strong><div class="cells">
+<span style="background:rgb(249,251,250);color:#121815">0</span><span style="background:rgb(249,251,250);color:#121815">0</span><span style="background:rgb(249,251,250);color:#121815">0</span>
+<span style="background:rgb(167,169,168);color:#121815">45</span><span style="background:rgb(145,147,146);color:#121815">57</span><span style="background:rgb(200,202,201);color:#121815">27</span>
+<span style="background:rgb(172,174,173);color:#121815">42</span><span style="background:rgb(171,173,172);color:#121815">43</span><span class="selected" style="background:rgb(195,197,196);color:#121815">30</span>
+<span style="background:rgb(241,243,242);color:#121815">5</span><span style="background:rgb(230,232,231);color:#121815">11</span><span style="background:rgb(236,238,237);color:#121815">7</span>
+</div><small>实测暗度</small></div>
+<div class="sample"><strong>模拟「啊」</strong><div class="cells">
+<span style="background:rgb(247,249,248);color:#121815">1</span><span style="background:rgb(247,249,248);color:#121815">1</span><span style="background:rgb(248,250,249);color:#121815">1</span>
+<span style="background:rgb(168,170,169);color:#121815">44</span><span style="background:rgb(145,147,146);color:#121815">57</span><span style="background:rgb(203,205,204);color:#121815">25</span>
+<span style="background:rgb(175,177,176);color:#121815">41</span><span style="background:rgb(165,167,166);color:#121815">46</span><span class="selected" style="background:rgb(198,200,199);color:#121815">28</span>
+<span style="background:rgb(242,244,243);color:#121815">4</span><span style="background:rgb(229,231,230);color:#121815">11</span><span style="background:rgb(236,238,237);color:#121815">7</span>
+</div><small>整句误差 1.35</small></div>
+<div class="sample"><strong>模拟「呀」</strong><div class="cells">
+<span style="background:rgb(247,249,248);color:#121815">1</span><span style="background:rgb(247,249,248);color:#121815">2</span><span style="background:rgb(248,250,249);color:#121815">1</span>
+<span style="background:rgb(176,178,177);color:#121815">40</span><span style="background:rgb(133,135,134);color:#121815">64</span><span style="background:rgb(224,226,225);color:#121815">14</span>
+<span style="background:rgb(206,208,207);color:#121815">24</span><span style="background:rgb(127,129,128);color:#121815">67</span><span class="selected" style="background:rgb(245,247,246);color:#121815">2</span>
+<span style="background:rgb(246,248,247);color:#121815">2</span><span style="background:rgb(209,211,210);color:#121815">22</span><span style="background:rgb(247,249,248);color:#121815">1</span>
+</div><small>整句误差 8.13</small></div>
+</div><p>两种模拟相差最大的一格在第 3 行第 8 列。截图暗度为 <b>29.6</b>，模拟「啊」为 27.9，模拟「呀」为 2.3。</p></section>
+<section class="example" id="example1" aria-label="第 2 句"><h3>第 2 句 · 明天去和他说</h3><p class="muted">第 3 字附近，采样网格第 6 至 8 列</p>
+<div class="grids">
+<div class="sample"><strong>截图采样</strong><div class="cells">
+<span style="background:rgb(248,250,249);color:#121815">1</span><span style="background:rgb(247,249,248);color:#121815">1</span><span style="background:rgb(248,250,249);color:#121815">1</span>
+<span style="background:rgb(247,249,248);color:#121815">1</span><span style="background:rgb(193,195,194);color:#121815">31</span><span style="background:rgb(247,249,248);color:#121815">2</span>
+<span class="selected" style="background:rgb(196,198,197);color:#121815">29</span><span style="background:rgb(117,119,118);color:#fff">72</span><span style="background:rgb(205,207,206);color:#121815">24</span>
+<span style="background:rgb(201,203,202);color:#121815">26</span><span style="background:rgb(165,167,166);color:#121815">46</span><span style="background:rgb(238,240,239);color:#121815">6</span>
+</div><small>实测暗度</small></div>
+<div class="sample"><strong>模拟「去」</strong><div class="cells">
+<span style="background:rgb(248,250,249);color:#121815">1</span><span style="background:rgb(248,250,249);color:#121815">1</span><span style="background:rgb(248,250,249);color:#121815">1</span>
+<span style="background:rgb(246,248,247);color:#121815">2</span><span style="background:rgb(195,197,196);color:#121815">30</span><span style="background:rgb(245,247,246);color:#121815">2</span>
+<span class="selected" style="background:rgb(193,195,194);color:#121815">31</span><span style="background:rgb(117,119,118);color:#fff">72</span><span style="background:rgb(206,208,207);color:#121815">24</span>
+<span style="background:rgb(203,205,204);color:#121815">26</span><span style="background:rgb(168,170,169);color:#121815">44</span><span style="background:rgb(240,242,241);color:#121815">5</span>
+</div><small>整句误差 1.16</small></div>
+<div class="sample"><strong>模拟「会」</strong><div class="cells">
+<span style="background:rgb(248,250,249);color:#121815">1</span><span style="background:rgb(248,250,249);color:#121815">1</span><span style="background:rgb(248,250,249);color:#121815">1</span>
+<span style="background:rgb(244,246,245);color:#121815">3</span><span style="background:rgb(194,196,195);color:#121815">30</span><span style="background:rgb(245,247,246);color:#121815">2</span>
+<span class="selected" style="background:rgb(177,179,178);color:#121815">39</span><span style="background:rgb(122,124,123);color:#121815">70</span><span style="background:rgb(197,199,198);color:#121815">29</span>
+<span style="background:rgb(202,204,203);color:#121815">26</span><span style="background:rgb(166,168,167);color:#121815">45</span><span style="background:rgb(240,242,241);color:#121815">5</span>
+</div><small>整句误差 1.84</small></div>
+</div><p>两种模拟相差最大的一格在第 3 行第 6 列。截图暗度为 <b>29.0</b>，模拟「去」为 30.9，模拟「会」为 39.4。</p></section>
+<section class="example" id="example2" aria-label="第 3 句"><h3>第 3 句 · 过不了就投诉他</h3><p class="muted">第 1 字附近，采样网格第 1 至 3 列</p>
+<div class="grids">
+<div class="sample"><strong>截图采样</strong><div class="cells">
+<span style="background:rgb(249,251,250);color:#121815">0</span><span style="background:rgb(237,239,238);color:#121815">7</span><span style="background:rgb(249,251,250);color:#121815">0</span>
+<span style="background:rgb(159,161,160);color:#121815">49</span><span class="selected" style="background:rgb(139,141,140);color:#121815">60</span><span style="background:rgb(231,233,232);color:#121815">10</span>
+<span style="background:rgb(170,172,171);color:#121815">43</span><span style="background:rgb(108,110,109);color:#fff">77</span><span style="background:rgb(216,218,217);color:#121815">18</span>
+<span style="background:rgb(246,248,247);color:#121815">2</span><span style="background:rgb(245,247,246);color:#121815">3</span><span style="background:rgb(247,249,248);color:#121815">1</span>
+</div><small>实测暗度</small></div>
+<div class="sample"><strong>模拟「过」</strong><div class="cells">
+<span style="background:rgb(247,249,248);color:#121815">2</span><span style="background:rgb(231,233,232);color:#121815">10</span><span style="background:rgb(248,250,249);color:#121815">1</span>
+<span style="background:rgb(156,158,157);color:#121815">51</span><span class="selected" style="background:rgb(139,141,140);color:#121815">60</span><span style="background:rgb(231,233,232);color:#121815">10</span>
+<span style="background:rgb(167,169,168);color:#121815">45</span><span style="background:rgb(115,117,116);color:#fff">73</span><span style="background:rgb(217,219,218);color:#121815">18</span>
+<span style="background:rgb(247,249,248);color:#121815">1</span><span style="background:rgb(243,245,244);color:#121815">4</span><span style="background:rgb(248,250,249);color:#121815">1</span>
+</div><small>整句误差 1.18</small></div>
+<div class="sample"><strong>模拟「发」</strong><div class="cells">
+<span style="background:rgb(242,244,243);color:#121815">4</span><span style="background:rgb(241,243,242);color:#121815">4</span><span style="background:rgb(248,250,249);color:#121815">1</span>
+<span style="background:rgb(152,154,153);color:#121815">53</span><span class="selected" style="background:rgb(157,159,158);color:#121815">50</span><span style="background:rgb(231,233,232);color:#121815">10</span>
+<span style="background:rgb(170,172,171);color:#121815">43</span><span style="background:rgb(132,134,133);color:#121815">64</span><span style="background:rgb(222,224,223);color:#121815">15</span>
+<span style="background:rgb(247,249,248);color:#121815">1</span><span style="background:rgb(245,247,246);color:#121815">2</span><span style="background:rgb(248,250,249);color:#121815">1</span>
+</div><small>整句误差 2.29</small></div>
+</div><p>两种模拟相差最大的一格在第 2 行第 2 列。截图暗度为 <b>59.9</b>，模拟「过」为 59.9，模拟「发」为 50.1。</p></section>
+<section class="example" id="example3" aria-label="第 4 句"><h3>第 4 句 · 然后让他盯着考剩下的</h3><p class="muted">第 7 字附近，采样网格第 16 至 18 列</p>
+<div class="grids">
+<div class="sample"><strong>截图采样</strong><div class="cells">
+<span style="background:rgb(247,249,248);color:#121815">1</span><span style="background:rgb(248,250,249);color:#121815">1</span><span style="background:rgb(247,249,248);color:#121815">1</span>
+<span style="background:rgb(238,240,239);color:#121815">6</span><span style="background:rgb(183,185,184);color:#121815">36</span><span style="background:rgb(148,150,149);color:#121815">55</span>
+<span style="background:rgb(232,234,233);color:#121815">10</span><span style="background:rgb(125,127,126);color:#121815">68</span><span style="background:rgb(178,180,179);color:#121815">39</span>
+<span style="background:rgb(246,248,247);color:#121815">2</span><span style="background:rgb(238,240,239);color:#121815">6</span><span class="selected" style="background:rgb(212,214,213);color:#121815">21</span>
+</div><small>实测暗度</small></div>
+<div class="sample"><strong>模拟「考」</strong><div class="cells">
+<span style="background:rgb(248,250,249);color:#121815">1</span><span style="background:rgb(247,249,248);color:#121815">1</span><span style="background:rgb(247,249,248);color:#121815">1</span>
+<span style="background:rgb(241,243,242);color:#121815">5</span><span style="background:rgb(179,181,180);color:#121815">38</span><span style="background:rgb(152,154,153);color:#121815">53</span>
+<span style="background:rgb(233,235,234);color:#121815">9</span><span style="background:rgb(124,126,125);color:#121815">68</span><span style="background:rgb(174,176,175);color:#121815">41</span>
+<span style="background:rgb(247,249,248);color:#121815">1</span><span style="background:rgb(241,243,242);color:#121815">4</span><span class="selected" style="background:rgb(212,214,213);color:#121815">20</span>
+</div><small>整句误差 1.23</small></div>
+<div class="sample"><strong>模拟「对」</strong><div class="cells">
+<span style="background:rgb(248,250,249);color:#121815">1</span><span style="background:rgb(247,249,248);color:#121815">1</span><span style="background:rgb(247,249,248);color:#121815">1</span>
+<span style="background:rgb(237,239,238);color:#121815">7</span><span style="background:rgb(175,177,176);color:#121815">41</span><span style="background:rgb(145,147,146);color:#121815">57</span>
+<span style="background:rgb(232,234,233);color:#121815">9</span><span style="background:rgb(131,133,132);color:#121815">64</span><span style="background:rgb(168,170,169);color:#121815">44</span>
+<span style="background:rgb(247,249,248);color:#121815">1</span><span style="background:rgb(246,248,247);color:#121815">2</span><span class="selected" style="background:rgb(203,205,204);color:#121815">25</span>
+</div><small>整句误差 1.51</small></div>
+</div><p>两种模拟相差最大的一格在第 4 行第 18 列。截图暗度为 <b>20.6</b>，模拟「考」为 20.2，模拟「对」为 25.2。</p></section>
+<section class="example" id="example4" aria-label="第 5 句"><h3>第 5 句 · 他也太会赚钱了</h3><p class="muted">第 1 字附近，采样网格第 1 至 3 列</p>
+<div class="grids">
+<div class="sample"><strong>截图采样</strong><div class="cells">
+<span style="background:rgb(249,251,250);color:#121815">0</span><span style="background:rgb(249,251,250);color:#121815">0</span><span style="background:rgb(248,250,249);color:#121815">1</span>
+<span style="background:rgb(174,176,175);color:#121815">41</span><span style="background:rgb(172,174,173);color:#121815">42</span><span style="background:rgb(241,243,242);color:#121815">5</span>
+<span class="selected" style="background:rgb(132,134,133);color:#121815">64</span><span style="background:rgb(126,128,127);color:#121815">67</span><span style="background:rgb(192,194,193);color:#121815">31</span>
+<span style="background:rgb(232,234,233);color:#121815">10</span><span style="background:rgb(211,213,212);color:#121815">21</span><span style="background:rgb(243,245,244);color:#121815">4</span>
+</div><small>实测暗度</small></div>
+<div class="sample"><strong>模拟「他」</strong><div class="cells">
+<span style="background:rgb(247,249,248);color:#121815">1</span><span style="background:rgb(247,249,248);color:#121815">1</span><span style="background:rgb(248,250,249);color:#121815">1</span>
+<span style="background:rgb(172,174,173);color:#121815">42</span><span style="background:rgb(175,177,176);color:#121815">41</span><span style="background:rgb(237,239,238);color:#121815">7</span>
+<span class="selected" style="background:rgb(126,128,127);color:#121815">67</span><span style="background:rgb(132,134,133);color:#121815">64</span><span style="background:rgb(191,193,192);color:#121815">32</span>
+<span style="background:rgb(232,234,233);color:#121815">10</span><span style="background:rgb(210,212,211);color:#121815">22</span><span style="background:rgb(243,245,244);color:#121815">3</span>
+</div><small>整句误差 1.16</small></div>
+<div class="sample"><strong>模拟「你」</strong><div class="cells">
+<span style="background:rgb(247,249,248);color:#121815">1</span><span style="background:rgb(247,249,248);color:#121815">1</span><span style="background:rgb(248,250,249);color:#121815">1</span>
+<span style="background:rgb(182,184,183);color:#121815">36</span><span style="background:rgb(142,144,143);color:#121815">58</span><span style="background:rgb(236,238,237);color:#121815">8</span>
+<span class="selected" style="background:rgb(166,168,167);color:#121815">45</span><span style="background:rgb(153,155,154);color:#121815">53</span><span style="background:rgb(210,212,211);color:#121815">22</span>
+<span style="background:rgb(236,238,237);color:#121815">7</span><span style="background:rgb(219,221,220);color:#121815">16</span><span style="background:rgb(246,248,247);color:#121815">2</span>
+</div><small>整句误差 3.80</small></div>
+</div><p>两种模拟相差最大的一格在第 3 行第 1 列。截图暗度为 <b>64.0</b>，模拟「他」为 67.1，模拟「你」为 45.4。</p></section>
+</div>
+<p>以第二句为例。「明」和「去」初筛时分别排第十五和第二。把相邻文字放回同一行后，比较全部 64 格，「明天去和他说」的误差为 1.16，换成「会」是 1.84，换成「要」是 4.84。</p>
+<h2><span>03</span>图片和字形来源</h2>
+<p>第一张截图（1256 × 1792）提供了「手机到手了」「第一印象不错啊」等清晰文字。用它们比对本机的几款字体后，选取字形最接近的汉仪楷体（HYKaiTiJ.ttf）作为参照。手机实际使用的字体未知。</p>
+<p>第二张截图（680 × 1281）左侧五个白色气泡提供了全部实测数据。第一张的绿色气泡、头像和表情包均未参与打分。分析没有使用网络上的聊天记录或未打码副本。</p>
+<h2><span>04</span>从字形到整句的计算步骤</h2>
+<ol>
+<li>测量气泡宽度和色块边界。每格边长约 10.82 像素，相邻汉字的起点相距约 28.69 像素。一个字横跨约 2.65 格，因此有些格子会同时包含前后两个字的笔画。</li>
+<li>在每格中央约 7 × 7 像素处取平均亮度，避开边缘的压缩和缩放痕迹。用 255 减去亮度得到暗度，白色为 0，黑色为 255。每句取四排，包括接近白色的格子。</li>
+<li>用 Pillow 读取 GB 2312 中的 6,763 个汉字，另加 22 个数字和符号。初筛按平均笔画覆盖面积分摊边缘格的暗度，再给每个位置的候选字排序。</li>
+<li>根据初筛和聊天语境拟出候选句。用 NumPy 计算笔画在各格的覆盖面积，用 SciPy 调整共用的左边距、字号、字距、对比度和相邻格的模糊程度。每句单独调整上下位置。</li>
+<li>逐格算出模拟暗度和实测暗度的差值，平方后取平均，再开平方，得到整句的均方根误差。固定排版和其余文字，每次只替换一个字，比较所有候选的误差。</li>
+</ol>
+<h2><span>05</span>排版参数对结果的影响</h2>
+<p>每次留出一句，用其余四句估算共用参数。比较留出句的三种写法时，每种写法只调整上下位置。这组误差与前面五句共同校准后的结果略有不同。</p>
+<table class="checked"><thead><tr><th scope="col">比较位置</th><th scope="col">最小误差</th><th scope="col">其他写法及误差</th></tr></thead>
+<tbody>
+<tr><td>第 1 句 · 第 3 字</td><td>啊 1.39</td><td>呢 5.42、呀 8.10</td></tr>
+<tr><td>第 2 句 · 第 3 字</td><td>去 1.18</td><td>会 1.85、要 4.86</td></tr>
+<tr><td>第 3 句 · 第 1 字</td><td>过 1.19</td><td>发 2.31、退 2.96</td></tr>
+<tr><td>第 4 句 · 第 7 字</td><td>考 1.37</td><td>对 1.59、看 2.83</td></tr>
+<tr><td>第 5 句 · 第 1 字</td><td>他 1.25</td><td>她 3.11、你 3.78</td></tr>
+</tbody></table>
+<p>五组比较都保留了原先的首选字。这个检查只比较了列出的候选。多个字同时变化时，其他句子也可能得到相近分数。压缩、字体差异和马赛克造成的笔画丢失，都会影响结果。</p>
+<footer>以上文字均为推测，不能作为原始聊天记录的凭证。页面只保留文字与色块统计，未附原图、头像或昵称。</footer>
+</main>
+</body>
+</html>
