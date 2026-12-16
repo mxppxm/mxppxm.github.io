@@ -32,7 +32,7 @@ const ready = createRenderer(canvas)
   })
   .catch((e) => {
     console.error(e);
-    msg.textContent = "无法加载火焰，请开启硬件加速后刷新";
+    msg.textContent = "火焰没能点起来，请刷新页面再试";
   });
 function audio() {
   if (!ctx) {
@@ -70,7 +70,29 @@ function sound(name) {
   if ((name === "light" || name === "burn") && samples.burn)
     bed = play("burn", true);
 }
+const clean = $("#clean");
+const restore = $("#restore");
+
+function setClean(enabled) {
+  live.classList.toggle("clean", enabled);
+  restore.hidden = !enabled;
+}
+clean.onclick = () => {
+  setClean(true);
+  restore.focus({ preventScroll: true });
+};
+function showControls() {
+  setClean(false);
+  clean.focus({ preventScroll: true });
+}
+restore.onclick = showControls;
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !restore.hidden) showControls();
+});
+
 function stop(message = privacy) {
+  setClean(false);
+  clean.hidden = true;
   session++;
   active = false;
   stream?.getTracks().forEach((t) => t.stop());
@@ -94,7 +116,7 @@ async function start(file) {
   const id = session;
   home.hidden = true;
   live.hidden = false;
-  hint.textContent = "正在加载手势识别…";
+  hint.textContent = "马上就好…";
   $("#flip").hidden = !!file || !navigator.mediaDevices;
   try {
     try {
@@ -108,7 +130,7 @@ async function start(file) {
       video.src = url;
     } else {
       if (!navigator.mediaDevices?.getUserMedia)
-        throw Error("请用 Safari 或 Chrome 打开此页");
+        return stop("这里打不开相机，请用手机自带的浏览器打开");
       const capture = await navigator.mediaDevices.getUserMedia({
         video: {
           facingMode: { ideal: front ? "user" : "environment" },
@@ -135,7 +157,7 @@ async function start(file) {
     await ready;
     model = await loading;
     if (id !== session) return;
-    if (!draw) throw Error("无法加载 WebGL，请开启硬件加速后刷新");
+    if (!draw) return stop("火焰没能点起来，请刷新页面再试");
     video.muted = true;
     await video.play();
     if (id !== session) return;
@@ -148,16 +170,17 @@ async function start(file) {
     lastFrame = -1;
     lastDetect = -1;
     active = true;
+    clean.hidden = false;
   } catch (e) {
     if (id !== session) return;
     console.error(e);
     stop(
       {
-        NotAllowedError: "请在浏览器中允许相机访问，再重试",
-        NotFoundError: "未找到摄像头，可选择本地视频",
-        NotReadableError: "摄像头被占用，请关闭其他相机应用",
-        NotSupportedError: "无法播放此视频，请试试 MP4",
-      }[e.name] || "启动失败，请刷新重试 · " + e.message.slice(0, 45),
+        NotAllowedError: "请允许使用相机，再试一次",
+        NotFoundError: "没找到相机，可以选一段视频试试",
+        NotReadableError: "请先关掉正在用相机的应用",
+        NotSupportedError: "这段视频放不了，换一段试试",
+      }[e.name] || "没能打开，请刷新页面再试",
     );
   }
 }
@@ -205,9 +228,9 @@ function loop(now) {
       );
       if (e) sound(e);
       hint.textContent = fx.on
-        ? "握拳或捏合指尖熄灭"
+        ? "握拳，或用两指捏灭"
         : t - fx.seen > 0.2
-          ? "让一只手进入画面"
+          ? "把手伸到镜头前"
           : fx.facing
             ? "张开手掌点火"
             : "请将掌心朝向镜头";
@@ -223,7 +246,7 @@ function loop(now) {
     draw(video, fx, t, w, h);
   } catch (e) {
     console.error(e);
-    stop("识别中断，请刷新后重试");
+    stop("画面停住了，请刷新页面再试");
   }
 }
 requestAnimationFrame(loop);
@@ -245,7 +268,8 @@ $("#mute").onclick = () => {
   muted = !muted;
   if (gain) gain.gain.value = muted ? 0 : 1;
   if (!muted && fx.on) sound("burn");
-  $("#mute").textContent = muted ? "开启声音" : "静音";
+  $("#mute").setAttribute("aria-pressed", String(muted));
+  $("#mute").title = muted ? "打开声音" : "静音";
 };
 video.onended = () => stop("播放结束，可以重新选择视频");
 document.addEventListener("visibilitychange", () => {
