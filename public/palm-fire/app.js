@@ -192,7 +192,7 @@ function loop(now) {
   const w = video.videoWidth,
     h = video.videoHeight;
   try {
-    if (now - lastDetect >= 32) {
+    if (now - lastDetect >= 24) {
       lastDetect = now;
       const result = model.detectForVideo(video, now);
       const e = update(
