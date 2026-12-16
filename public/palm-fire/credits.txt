@@ -1,0 +1,19 @@
+MediaPipe Tasks Vision 0.10.22-rc.20250304, Google
+https://www.npmjs.com/package/@mediapipe/tasks-vision
+Hand Landmarker float16 v1
+https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+See vendor/LICENSE.txt.
+
+Freesound recordings used in the sound design (CC0 1.0)
+ [Foley_Clothes_Jacket_Whoosh_Sequence_Stereo.wav](https://freesound.org/people/Nox_Sound/sounds/495390/) | Nox_Sound
+ [Swishes and swooshes](https://freesound.org/people/florianreichelt/sounds/447808/) | florianreichelt
+ [Kitchen_Hob_Burner_Gas_Fire_Flame_Ignition_Cooking.wav](https://freesound.org/people/tompallant/sounds/260448/) | tompallant
+ [burning air](https://freesound.org/people/sergeeo/sounds/242721/) | sergeeo
+ [Bonfire Being Lit](https://freesound.org/people/samararaine/sounds/186374/) | samararaine
+ [fire-whoosh.wav](https://freesound.org/people/hnhnh/sounds/244926/) | hnhnh
+ [Fireplace](https://freesound.org/people/myLoop/sounds/852107/) | myLoop
+ [Candle & oil lamps - Lighting](https://freesound.org/people/Vrymaa/sounds/734665/) | Vrymaa
+ [HandClaspsClaps](https://freesound.org/people/MattSum03/sounds/851645/) | MattSum03
+ [Finger-snap 2 - XY](https://freesound.org/people/Sadiquecat/sounds/789010/) | Sadiquecat
+ [cig_extinguish.wav](https://freesound.org/people/the_semen_incident/sounds/155660/) | the_semen_incident
+ [20141025 Kijjaz - IR New Office 01.aiff](https://freesound.org/people/kijjaz/sounds/252847/) | kijjaz
