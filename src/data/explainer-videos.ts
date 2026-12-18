@@ -23,6 +23,31 @@ const BASE = "https://pub-62a0367d331f458a973799ce72761c28.r2.dev/videos/explain
 
 export const explainerVideos: ExplainerVideo[] = [
   {
+    slug: "skydive",
+    episode: 15,
+    kind: "知识点解析",
+    title: "Skydive：AI 操作电脑，为什么突然快了 10 倍",
+    desc: "OpenAI 12 月 14 日发布的 Skydive，让 ChatGPT 在 Mac 上边看边听边动手。从截图循环讲到持续的视频流，拆开本机 ChatGPT 内置的 Skydive.app，看它怎么采集屏幕、用 WebRTC 传画面、用短指令操作鼠标键盘，再看官方给的速度数字、安全措施和用量限制。",
+    date: "2026-12-18",
+    duration: 522,
+    src: `${BASE}/skydive.mp4`,
+    poster: `${BASE}/skydive-poster.jpg`,
+    chapters: [
+      [9, "Skydive 是什么"],
+      [52, "官方演示：设计一架螺旋桨飞机"],
+      [92, "截图循环：一轮一轮地等"],
+      [133, "一直在看，一直在听"],
+      [171, "本机安装包里有什么"],
+      [213, "用 WebRTC 送画面和声音"],
+      [256, "边看、边听、边动手"],
+      [300, "模型怎么“动手”"],
+      [348, "快了多少"],
+      [388, "怎么管住它"],
+      [437, "用量和限制"],
+      [476, "回到那架飞机"],
+    ],
+  },
+  {
     slug: "backend-wide-table",
     episode: 14,
     kind: "知识点解析",
