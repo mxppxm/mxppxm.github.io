@@ -1,0 +1,85 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>租房测算 · 续租与搬家</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f0;color:#193936;font:15px/1.6 system-ui;font-variant-numeric:tabular-nums}main{max-width:980px;margin:auto;padding:32px 16px}h1,h2,p{margin:0 0 10px}h1{font-size:27px}h2{font-size:17px}section{background:white;border:1px solid #dde4dd;border-radius:16px;padding:22px;margin-top:16px}.grid{display:grid;grid-template-columns:3fr 5fr;gap:16px}label{display:block;margin:12px 0}b{float:right}input{accent-color:#08796b;width:100%;font:inherit}input[type=number]{width:94px;text-align:right;border:1px solid #ccd9d6;border-radius:6px;padding:3px 7px;background:#f6faf9;color:#146597}input[type=number]:focus{outline:none;background:#e6f4ef}.line{display:flex;justify-content:space-between;align-items:center;gap:6px}button{cursor:pointer;border:0;background:#e5f1ed;color:#166659;padding:8px 12px;border-radius:8px}small,footer{color:#58716c;font-size:13px}hr{border:0;border-top:1px solid #e2e9e6;margin:18px 0}#result{font-size:24px;font-weight:700}#limit{background:#eff5ef;padding:10px;border-radius:8px}#chart{touch-action:pan-y}#chart svg{display:block}#readout{font-weight:600;margin-bottom:6px}.grid>*{min-width:0}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}td,th{padding:8px;border-bottom:1px solid #e7ece8}th{background:#edf3ef;position:sticky;top:0}td:first-child,th:first-child{text-align:left}.scroll{overflow:auto;max-height:395px}.save{color:#08796b}.cost{color:#b34a29}footer{margin-top:16px}@media(max-width:720px){.grid{display:block}section{padding:16px}main{padding:16px 10px}table{font-size:13px}#result{font-size:21px}}
+</style><main><div class="line"><h1>续租合住，还是搬去独住？</h1><button id="reset">重置</button></div><small>从现合同到期后开始计算，只看你自己支付的钱。金额单位为元。</small>
+<div class="grid"><section><h2>居住时间</h2>
+<label>你总共住多久<b id="tn"></b><input type="range" min="1" max="36" value="12" id="t"></label>
+<label>室友从首月起分摊多久<b id="mn"></b><input type="range" min="0" max="12" value="3" id="m"></label>
+<hr><h2>房租与费用</h2><div id="params"></div><label class="line"><span><input type="checkbox" id="agentFee" style="width:auto" checked> 中介费（半个月租）</span><strong id="fee"></strong></label><small>续租前月租为 4,000 元。室友只付一半房租，水电网一直由你承担。</small></section>
+<section aria-live="polite"><div id="result"></div><p id="totals"></p><p id="limit"></p><hr><div id="figure"><h2>续租比搬家累计省了多少钱？</h2><small><span class="save">零线上方 · 续租省钱</span>　<span class="cost">零线下方 · 搬家省钱</span></small><div id="chart"></div><div id="readout"></div><small id="note"></small></div><p id="trend"></p></section></div>
+<section><div class="line"><h2>逐月支出</h2><button id="export">导出表格 CSV</button></div><div class="scroll"><table><thead><tr><th>月份</th><th>室友支付</th><th>你付·续租</th><th>你付·搬家</th><th>续租累计</th><th>搬家累计</th><th>续租累计节省</th><th>搬家支出中含中介费</th></tr></thead><tbody></tbody></table></div></section>
+<footer>搬家费和勾选的中介费只在第一个月计入。按整月计算，室友离开后不再找人分摊，房租和水电网按输入值保持不变。未计租期重叠或提前退租费用。<br>续租累计节省 ＝ 搬家费 ＋ 中介费 ＋ 室友累计支付 − 两套房独住时的每月费用差 × 已住月数。</footer></main>
+<script>
+const $=id=>document.getElementById(id),fmt=x=>x.toLocaleString('zh-CN',{maximumFractionDigits:2}),names=['续租月租','原房水电网 / 月','一居月租','一居水电网 / 月','一次性搬家费'],defaults=[3600,100,3200,100,200]
+$('params').innerHTML=names.map((s,i)=>'<label class="line">'+s+'<input type="number" min="0" step="1" id="p'+i+'" value="'+defaults[i]+'"></label>').join('')
+let rows
+function draw(n,m,d,h,f){
+const box=$('chart'),W=box.clientWidth,H=300,L=58,R=W-16,B=265,T=43
+const cross=d>0?(f+m*h)/d:-1
+const end=Math.max(n,Math.min(36,Math.ceil((cross+2)/6)*6,Math.max(18,n+12)))
+const val=j=>f+h*Math.min(j,m)-d*j
+const vals=Array.from({length:end+1},(_,i)=>val(i))
+const max=Math.max(...vals,0),min=Math.min(...vals,0)
+const base=10**Math.floor(Math.log10((max-min||4)/4)),step=[1,2,2.5,5,10].map(i=>base*i).find(i=>i>=(max-min)/4)
+const hi=Math.ceil(max/step)*step||(!min?step:0),lo=Math.floor(min/step)*step
+const x=j=>L+(R-L)*j/end,y=v=>T+(hi-v)*(B-T)/(hi-lo)
+const green='#08796b',red='#bc502d',ink='#244844'
+const line=(a,b,c,e,color='#dae5e2',dash='')=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${e}" stroke="${color}" stroke-dasharray="${dash}"/>`
+const label=(a,b,s,anchor='middle',color=ink,bold=400)=>`<text x="${a}" y="${b}" text-anchor="${anchor}" fill="${color}" font-size="12" font-weight="${bold}">${s}</text>`
+let svg=`<svg width="100%" height="${H}" role="img" aria-label="续租相对搬家的累计节省金额，横轴为居住月数"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="${T}" x2="0" y2="${B}"><stop offset="${hi/(hi-lo)}" stop-color="${green}"/><stop offset="${hi/(hi-lo)}" stop-color="${red}"/></linearGradient></defs>`
+if(n<end)svg+=`<rect x="${x(n)}" y="${T}" width="${R-x(n)}" height="${B-T}" fill="#f2f4f6"/>`
+for(let v=lo;v<=hi+step/10;v+=step)svg+=line(L,y(v),R,y(v),v?'#dfe8e6':'#637b78')+label(L-7,y(v)+4,fmt(v),'end')
+const interval=Math.ceil(end/Math.floor((R-L)/40))
+for(let j=0;j<=end;j+=interval)if(end-j>=interval||j===end)svg+=label(x(j),B+21,j)
+if(end%interval)svg+=label(R,B+21,end)
+svg+=label(2,20,'元','start')+label(R,20,'居住月数 →','end')
+const points=vals.map((v,j)=>x(j)+','+y(v)).join(' ')
+const paint=min>=0?green:max<=0?red:'url(#g)'
+svg+=`<polygon points="${L},${y(0)} ${points} ${R},${y(0)}" fill="${paint}" opacity=".08"/><polyline points="${points}" fill="none" stroke="${paint}" stroke-width="3" stroke-linejoin="round"/>`
+for(let j=0;j<=end;j++){
+const v=val(j),c=v>=0?green:red
+if(j===n||j===m&&m>0)svg+=line(x(j),T,x(j),B,'#7c9793','4 4')
+svg+=`<circle cx="${x(j)}" cy="${y(v)}" r="${j===m||j===n?5:2.6}" fill="${c}" stroke="white"/>`
+}
+function tag(j,v,s,color){
+const a=Math.max(L+50,Math.min(R-55,x(j)))
+svg+=label(a,y(v)-18,s,'middle',color,700)
+}
+if(m>0&&m!==n&&Math.abs(x(m)-x(n))>100)tag(m,val(m),'第'+m+'个月 '+fmt(val(m)),val(m)>=0?green:red)
+tag(n,val(n),'第'+n+'个月 '+fmt(val(n)),val(n)>=0?green:red)
+if(cross>=m&&cross<=end&&cross>0){
+svg+=`<circle cx="${x(cross)}" cy="${y(0)}" r="4" fill="white" stroke="${ink}" stroke-width="2"/>`
+if(Number.isInteger(cross)&&B-y(0)>25)svg+=label(Math.min(R-44,x(cross)),y(0)+21,'第'+cross+'个月持平','middle',ink,700)
+}
+box.innerHTML=svg+'</svg>'
+const show=j=>{$('readout').textContent=(j?'第 '+j+' 个月':'搬家当日')+' · '+(val(j)===0?'两者持平':(val(j)>0?'续租省 ':'续租多花 ')+fmt(Math.abs(val(j)))+' 元')+(j>n?'（延长居住）':'')}
+box.onpointermove=e=>show(Math.min(end,Math.max(0,Math.round((e.clientX-box.getBoundingClientRect().left-L)*end/(R-L)))))
+box.onpointerleave=()=>show(n)
+show(n)
+$('note').textContent=(m?'室友付满 '+m+' 个月后离开。':'室友不分摊。')+(n<end?'灰底表示住满 '+n+' 个月后继续独住。':'')
+}
+window.addEventListener('resize',update)
+
+function update(){
+const n=+$('t').value;$('m').max=n;const m=+$('m').value
+$('tn').textContent=n+' 个月';$('mn').textContent=m+' 个月'
+const [a,u,b,v,moving]=names.map((_,i)=>Math.max(0,Math.round(+$('p'+i).value))),d=a+u-b-v,h=a/2
+const fee=$('agentFee').checked?b/2:0,f=moving+fee
+$('fee').textContent=fmt(fee)+' 元'
+rows=[];let x=0,y=0
+for(let j=1;j<=n;j++){let pay=j<=m?h:0,r=a+u-pay,s=b+v+(j===1?f:0);x+=r;y+=s;rows.push([j,pay,r,s,x,y,y-x,j===1?fee:0])}
+const z=y-x,k=Math.max(0,Math.floor((n*d-f)/(h||1))+1)
+$('result').className=z<0?'cost':'save'
+$('result').textContent=n+' 个月，'+(z===0?'两种方案一样贵':(z>0?'续租':'搬家')+'省 '+fmt(Math.abs(z))+' 元')
+$('totals').textContent='续租共付 '+fmt(x)+' 元，搬家共付 '+fmt(y)+' 元。'
+$('limit').textContent=n*d<f?'即使室友不分摊，续租也更省。':!h||k>n?'即使室友全程分摊，续租也没有更便宜。':'想让续租更省，室友至少要付 '+k+' 个月，合计 '+fmt(k*h)+' 元。'
+draw(n,m,d,h,f)
+$('note').textContent='搬家费 '+fmt(moving)+' 元，中介费 '+fmt(fee)+' 元。'+$('note').textContent
+$('trend').textContent='合住时你每月付 '+fmt(a+u-h)+' 元，室友走后付 '+fmt(a+u)+' 元。搬去一居每月付 '+fmt(b+v)+' 元。'+(d>0?'如果室友只付 '+m+' 个月，住到第 '+Math.max(m+1,Math.floor((f+m*h)/d)+1)+' 个月时，搬家的累计花费会更低。':'')
+document.querySelector('tbody').innerHTML=rows.map(r=>'<tr>'+r.map((w,i)=>'<td class="'+(i===6?w<0?'cost':'save':'')+'">'+fmt(w)+'</td>').join('')+'</tr>').join('')
+}
+document.oninput=update;document.onchange=e=>{if(e.target.type==='number')e.target.value=Math.max(0,Math.round(+e.target.value));update()}
+$('reset').onclick=()=>{$('agentFee').checked=true;$('t').value=12;$('m').max=12;$('m').value=3;defaults.forEach((v,i)=>$('p'+i).value=v);update()}
+$('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[Array.from(document.querySelectorAll('th'),v=>v.textContent),...rows].map(r=>r.join(',')).join('\r\n')],{type:'text/csv'}));a.download='租房逐月支出.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+update()
+</script></html>
