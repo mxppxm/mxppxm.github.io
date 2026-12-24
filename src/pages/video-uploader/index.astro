@@ -1,0 +1,60 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Video Uploader 说明与隐私政策"
+  description="Video Uploader 是九日管理自己 YouTube 频道用的个人工具。本页说明它的用途和隐私政策。"
+>
+  <main class="policy">
+    <h1>Video Uploader</h1>
+    <p class="meta">个人工具，仅供频道主九日本人使用。更新日期：2026 年 12 月 24 日</p>
+
+    <h2>应用说明</h2>
+    <p>Video Uploader 是在九日个人电脑上运行的命令行脚本，用于管理九日自己的 YouTube 频道：上传视频，设置标题、简介、封面、字幕、播放列表和可见范围，查看频道的评论、播放数据和观看数据。它不提供给其他人使用，也没有注册入口。</p>
+
+    <h2 id="privacy">隐私政策</h2>
+
+    <h3>一、使用的服务</h3>
+    <p>本应用使用 YouTube API 服务，包括 YouTube Data API 和 YouTube Analytics API。使用本应用即受 <a href="https://www.youtube.com/t/terms">YouTube 服务条款</a>约束。Google 对数据的处理见 <a href="https://policies.google.com/privacy">Google 隐私权政策</a>。</p>
+
+    <h3>二、访问的数据</h3>
+    <p>频道主授权后，本应用会访问以下数据：</p>
+    <ul>
+      <li>频道的名称、编号、状态和统计数据；</li>
+      <li>频道内视频和播放列表的信息，以及字幕；</li>
+      <li>频道视频下的公开评论，包括评论者显示的名称；</li>
+      <li>视频的观看数据，如播放次数、观看时长和流量来源。这些是汇总数据，不能识别具体观众。</li>
+    </ul>
+
+    <h3>三、数据的用途</h3>
+    <p>数据只用于管理和改进九日自己的频道。本应用不投放广告，不出售数据，不用数据建立用户画像。</p>
+
+    <h3>四、保存与删除</h3>
+    <p>授权凭证，以及已上传视频的编号、标题、上传时间和播放列表编号，保存在频道主的个人电脑上。评论和观看数据在查询时读取，本应用不写入文件。频道主撤销授权后，凭证和上述记录在 30 天内删除。</p>
+
+    <h3>五、数据的共享</h3>
+    <p>频道主会使用 AI 助手 Claude（由 Anthropic 提供）运行本应用，并协助查看结果。因此，本应用输出的内容，包括视频信息、评论和观看数据，会发送给 Anthropic 处理。授权凭证不会发送。除此之外，不向其他第三方提供数据，法律要求的情形除外。</p>
+    <p>本应用对从 Google API 获得的数据的使用和传输，遵守 <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API 服务用户数据政策</a>，包括其中的“有限使用”要求。</p>
+
+    <h3>六、撤销授权</h3>
+    <p>频道主可以随时在 <a href="https://security.google.com/settings/security/permissions">Google 账号的权限设置</a>中撤销本应用的访问权限。</p>
+
+    <h3>七、Cookie 与网站统计</h3>
+    <p>本应用不使用 Cookie。本页面所在的博客使用百度统计记录访问情况，与本应用的数据无关。</p>
+
+    <h3>八、联系方式</h3>
+    <p>对本政策有疑问，或希望删除本应用涉及的个人信息（如评论内容），可以在 <a href="https://github.com/mxppxm/mxppxm.github.io/issues">GitHub</a> 上留言。收到删除请求后 7 天内处理。</p>
+  </main>
+</BaseLayout>
+
+<style>
+  .policy { max-width: 760px; margin: 0 auto; padding: 48px 20px 80px; line-height: 1.8; color: var(--text); }
+  .policy h1 { font-size: 30px; margin: 0 0 6px; }
+  .policy .meta { color: var(--text-muted); font-size: 14px; margin: 0 0 32px; }
+  .policy h2 { font-size: 22px; margin: 40px 0 12px; scroll-margin-top: 90px; }
+  .policy h3 { font-size: 17px; margin: 26px 0 8px; }
+  .policy p, .policy ul { margin: 0 0 12px; }
+  .policy ul { padding-left: 22px; list-style: disc; }
+  .policy a { text-decoration: underline; text-underline-offset: 3px; }
+</style>
