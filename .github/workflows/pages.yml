@@ -46,3 +46,41 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/deploy-pages@v4
+
+  # 国内镜像 blog.ziqianyijia.cn：用同一份产物，只把主地址换成镜像域名。失败不影响 GitHub Pages。
+  mirror:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MIRROR_HOST: ${{ secrets.MIRROR_HOST }}
+    steps:
+      - name: Check configuration
+        id: config
+        run: |
+          if [ -n "$MIRROR_HOST" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "::notice::未配置镜像服务器，跳过"; fi
+
+      - uses: actions/checkout@v4
+        if: steps.config.outputs.ready == 'true'
+
+      - uses: actions/download-artifact@v4
+        if: steps.config.outputs.ready == 'true'
+        with:
+          name: github-pages
+          path: artifact
+
+      - name: Sync to mirror
+        if: steps.config.outputs.ready == 'true'
+        env:
+          MIRROR_KEY: ${{ secrets.MIRROR_KEY }}
+          MIRROR_KNOWN_HOSTS: ${{ secrets.MIRROR_KNOWN_HOSTS }}
+        run: |
+          mkdir -p site ~/.ssh
+          tar -xf artifact/artifact.tar -C site
+          node scripts/retarget-site.mjs site https://blog.ziqianyijia.cn
+          test -s site/index.html && test -s site/sitemap.xml
+          install -m 600 /dev/null ~/.ssh/mirror
+          printf '%s\n' "$MIRROR_KEY" > ~/.ssh/mirror
+          printf '%s\n' "$MIRROR_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod -R u=rwX,go=rX site
+          rsync -rlpcz --delete-after --stats -e "ssh -i ~/.ssh/mirror -o IdentitiesOnly=yes" site/ "$MIRROR_HOST:/"
