@@ -23,6 +23,27 @@ const BASE = "https://pub-62a0367d331f458a973799ce72761c28.r2.dev/videos/explain
 
 export const explainerVideos: ExplainerVideo[] = [
   {
+    slug: "cache-miss",
+    episode: 21,
+    kind: "工程实测",
+    title: "Prompt 缓存为什么没命中",
+    desc: "同一段 20 轮的客服 Agent 对话，用 5 种拼请求的写法各跑一遍，逐轮记录 DeepSeek 官方接口返回的缓存命中和未命中 token。只往后追加时 93.7% 的输入读的是缓存；在系统提示开头写当前时间，命中是 0，输入费用是前者的 12.3 倍。",
+    date: "2026-12-31",
+    duration: 300,
+    src: `${BASE}/cache-miss.mp4`,
+    poster: `${BASE}/cache-miss-poster.jpg`,
+    chapters: [
+      [8, "5 种写法，20 轮对话的输入费用"],
+      [48, "请求的 5 块和匹配规则"],
+      [84, "写法（一）系统提示开头写当前时间"],
+      [113, "写法（二）工具列表每轮顺序不同"],
+      [151, "写法（三）中途压缩历史消息"],
+      [194, "写法（四）每轮把检索段落插在历史消息前面"],
+      [226, "对照组：前面不动，只往后追加"],
+      [256, "上线后命中掉了怎么查"],
+    ],
+  },
+  {
     slug: "sort-100",
     episode: 20,
     kind: "工程实测",
